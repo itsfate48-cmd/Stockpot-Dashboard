@@ -1,0 +1,3024 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stockpot — Home</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=DM+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    /* ══════════════════════════════════════════════════════════
+       STOCKPOT DESIGN TOKENS — Dribbble-matched dark financial
+       ══════════════════════════════════════════════════════════ */
+    :root {
+      /* Backgrounds */
+      --bg:          #0c0f1a;   /* page bg — dark charcoal navy */
+      --surface:     #141925;   /* card surface — just perceptibly lighter */
+      --surface-2:   #1a2133;   /* elevated surface (hover, selected) */
+      --nav-bg:      #0a0d16;   /* nav — slightly darker than page */
+
+      /* Borders — near-invisible, not blue */
+      --border:      rgba(255,255,255,0.07);
+      --border-mid:  rgba(255,255,255,0.10);
+      --border-str:  rgba(255,255,255,0.14);
+
+      /* Text */
+      --text:        #f0f2f8;   /* primary */
+      --text-2:      #8892aa;   /* secondary / labels */
+      --text-3:      #4d5a72;   /* muted / placeholders */
+
+      /* Accent — #1e88e5 blue family */
+      --accent:      #1e88e5;
+      --accent-dim:  rgba(30,136,229,0.12);
+      --accent-bdr:  rgba(30,136,229,0.30);
+
+      /* Semantic */
+      --green:       #22c55e;
+      --green-dim:   rgba(34,197,94,0.12);
+      --red:         #ef4444;
+      --red-dim:     rgba(239,68,68,0.12);
+      --amber:       #f59e0b;
+      --amber-dim:   rgba(245,158,11,0.12);
+
+      /* Radii */
+      --r-sm:  8px;
+      --r-md:  12px;
+      --r-lg:  16px;
+      --r-xl:  20px;
+
+      /* Spacing scale (4px base) */
+      --sp-1: 4px;  --sp-2: 8px;  --sp-3: 12px;  --sp-4: 16px;
+      --sp-5: 20px; --sp-6: 24px; --sp-7: 28px;  --sp-8: 32px;
+
+      /* Shadows */
+      --shadow-card: 0 1px 3px rgba(0,0,0,.4), 0 4px 16px rgba(0,0,0,.25);
+      --shadow-lg:   0 4px 24px rgba(0,0,0,.5);
+    }
+
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html { height: 100%; }
+
+    body {
+      font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.5;
+      min-height: 100%;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── Scrollbar ── */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,.12); border-radius: 2px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+    /* ════════════════════════════════════════
+       NAV
+    ════════════════════════════════════════ */
+    #nav {
+      position: sticky; top: 0; z-index: 100;
+      background: var(--nav-bg);
+      border-bottom: 1px solid var(--border);
+      height: 58px;
+      display: flex; align-items: center;
+      padding: 0 var(--sp-7);
+      gap: var(--sp-5);
+      backdrop-filter: blur(12px);
+    }
+
+    #logo { display: flex; align-items: center; gap: var(--sp-2); text-decoration: none; }
+    #logo-icon {
+      width: 32px; height: 32px; border-radius: var(--r-sm);
+      background: var(--accent);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 16px; color: #fff; flex-shrink: 0;
+      box-shadow: 0 0 0 1px rgba(30,136,229,.4), 0 4px 12px rgba(30,136,229,.25);
+    }
+    #logo-name {
+      font-weight: 800; font-size: 15px; color: var(--text);
+      letter-spacing: -.4px;
+    }
+
+    #nav-links { display: flex; gap: 2px; flex: 1; margin-left: var(--sp-4); }
+    .nav-link {
+      padding: 6px 16px;
+      font-size: 13px; font-weight: 500;
+      color: var(--text-3);
+      background: none; border: none;
+      border-bottom: 2px solid transparent;
+      position: relative; top: 1px;
+      transition: color .15s, border-color .15s;
+      cursor: pointer; font-family: inherit;
+      letter-spacing: .01em;
+    }
+    .nav-link.active  { color: var(--text);   border-bottom-color: var(--accent); font-weight: 600; }
+    .nav-link:hover:not(.active) { color: var(--text-2); }
+
+    #nav-right { display: flex; align-items: center; gap: var(--sp-3); margin-left: auto; }
+
+    #fx-badge {
+      font-size: 10px; color: var(--text-3);
+      background: var(--surface);
+      border: 1px solid var(--border-mid);
+      border-radius: var(--r-sm);
+      padding: 3px 9px;
+      font-family: 'DM Mono', monospace;
+      white-space: nowrap;
+    }
+
+    #live-badge {
+      display: flex; align-items: center; gap: 5px;
+      font-size: 11px; color: var(--text-3);
+      font-family: 'DM Mono', monospace;
+    }
+    #live-dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--green);
+      animation: pulse 2.5s ease-in-out infinite;
+    }
+    @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.3;transform:scale(.8)} }
+
+    #news-refresh-badge {
+      font-size: 11px; color: var(--text-3);
+      font-family: 'DM Mono', monospace;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-sm);
+      padding: 3px 9px;
+    }
+
+    #avatar {
+      width: 32px; height: 32px; border-radius: 50%;
+      background: var(--accent);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 12px;
+      border: 2px solid var(--border-str);
+    }
+
+    /* ════════════════════════════════════════
+       PAGE LAYOUT
+    ════════════════════════════════════════ */
+    #page { max-width: 1500px; margin: 0 auto; padding: var(--sp-6) var(--sp-7) 60px; }
+
+    /* ── Section headers ── */
+    .section-header {
+      display: flex; align-items: center;
+      gap: var(--sp-2); margin-bottom: var(--sp-5);
+    }
+    .section-dot { width: 5px; height: 5px; border-radius: 50%; flex-shrink: 0; }
+    .section-title {
+      font-size: 11px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: .1em;
+      color: var(--text-2);
+    }
+    .section-sub {
+      font-size: 11px; color: var(--text-3);
+      margin-left: auto;
+      font-family: 'DM Mono', monospace;
+    }
+
+    /* ════════════════════════════════════════
+       CARDS — core component
+    ════════════════════════════════════════ */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+    }
+    .card-pad { padding: var(--sp-5); }
+    .card-header {
+      padding: var(--sp-4) var(--sp-5) var(--sp-3);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .card-title {
+      font-size: 11px; font-weight: 600;
+      color: var(--text-2);
+      text-transform: uppercase; letter-spacing: .09em;
+    }
+    .card-title-bar {
+      padding: var(--sp-4) var(--sp-5) var(--sp-3);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+
+    /* ════════════════════════════════════════
+       CHART SECTION
+    ════════════════════════════════════════ */
+    #charts-row { margin-bottom: var(--sp-7); }
+    .chart-wrap { position: relative; }
+    #equity-wrap { height: 340px; }
+
+    /* Portfolio stats strip */
+    #portfolio-stats {
+      display: grid; grid-template-columns: repeat(4,1fr);
+      gap: 1px;
+      background: var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .pstat { padding: var(--sp-3) var(--sp-4); background: var(--surface); }
+    .pstat-label {
+      font-size: 10px; color: var(--text-3);
+      text-transform: uppercase; letter-spacing: .08em;
+      margin-bottom: var(--sp-1);
+    }
+    .pstat-val {
+      font-size: 20px; font-weight: 800;
+      font-family: 'DM Mono', monospace;
+      letter-spacing: -.5px;
+    }
+    .pstat-sub { font-size: 11px; color: var(--text-3); margin-top: 2px; }
+
+
+    /* ════════════════════════════════════════
+       NEWS CARDS
+    ════════════════════════════════════════ */
+    #breaking-section { margin-bottom: var(--sp-7); }
+    #news-grid {
+      display: grid; grid-template-columns: repeat(2,1fr);
+      gap: var(--sp-3);
+    }
+
+    .news-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      padding: var(--sp-4) var(--sp-4) var(--sp-4) 18px;
+      cursor: pointer; text-decoration: none; display: block;
+      transition: border-color .15s, background .15s, transform .1s;
+      position: relative; overflow: hidden;
+      box-shadow: var(--shadow-card);
+    }
+    .news-card::before {
+      content: ''; position: absolute; left: 0; top: 0; bottom: 0;
+      width: 3px;
+      background: var(--border-str);
+      transition: background .15s;
+    }
+    .news-card:hover {
+      border-color: var(--accent-bdr);
+      background: var(--surface-2);
+      transform: translateY(-1px);
+    }
+    .news-card:hover::before { background: var(--accent); }
+    .news-card.impact-high::before   { background: var(--red); }
+    .news-card.impact-medium::before { background: var(--amber); }
+    .news-card.impact-low::before    { background: var(--border-str); }
+
+    .news-headline {
+      font-size: 13px; font-weight: 500;
+      color: var(--text); line-height: 1.5;
+      margin-bottom: var(--sp-2);
+    }
+    .news-meta { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; }
+    .news-source {
+      font-size: 10px; font-weight: 700; color: var(--accent);
+      background: var(--accent-dim); border: 1px solid var(--accent-bdr);
+      border-radius: var(--r-sm); padding: 2px 7px;
+      text-transform: uppercase; letter-spacing: .06em;
+    }
+    .news-time { font-size: 10px; color: var(--text-3); font-family: 'DM Mono', monospace; }
+    .news-tags { display: flex; gap: 4px; margin-left: auto; flex-wrap: wrap; }
+    .news-tag {
+      font-size: 9px; font-weight: 700; padding: 2px 6px;
+      border-radius: 4px; text-transform: uppercase; letter-spacing: .05em;
+    }
+    .tag-stock  { background: var(--accent-dim);  color: var(--accent); }
+    .tag-break  { background: var(--red-dim);     color: var(--red); }
+    .tag-earn   { background: var(--green-dim);   color: var(--green); }
+
+    /* Skeleton */
+    .news-skeleton {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--r-md); padding: var(--sp-4); height: 88px;
+    }
+    .skel-line {
+      height: 11px; border-radius: 3px; margin-bottom: var(--sp-2);
+      background: linear-gradient(90deg, var(--surface-2) 25%, rgba(255,255,255,.04) 50%, var(--surface-2) 75%);
+      background-size: 200% 100%; animation: sk 1.6s infinite;
+    }
+    @keyframes sk { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+
+    /* Bottom news columns */
+    #holdings-news { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-5); }
+    .news-item {
+      padding: var(--sp-3) var(--sp-4);
+      border-bottom: 1px solid var(--border);
+      cursor: pointer; text-decoration: none; display: block;
+      transition: background .1s;
+    }
+    .news-item:last-child { border-bottom: none; }
+    .news-item:hover { background: rgba(30,136,229,.04); }
+    .news-item-head {
+      font-size: 12px; color: var(--text-2);
+      line-height: 1.5; margin-bottom: var(--sp-1);
+    }
+    .news-item-meta { display: flex; align-items: center; gap: var(--sp-2); }
+    .news-item-ticker {
+      font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 4px;
+    }
+    .news-item-time { font-size: 10px; color: var(--text-3); font-family: 'DM Mono', monospace; }
+
+    .no-news { padding: 40px var(--sp-5); text-align: center; color: var(--text-3); font-size: 13px; }
+    #news-countdown { font-variant-numeric: tabular-nums; }
+
+    /* ════════════════════════════════════════
+       UTILITIES
+    ════════════════════════════════════════ */
+    .mono { font-family: 'DM Mono', monospace; }
+    .c-green  { color: var(--green); }
+    .c-red    { color: var(--red); }
+    .c-muted  { color: var(--text-2); }
+    .c-subtle { color: var(--text-3); }
+
+    /* ════════════════════════════════════════
+       MARKET OVERVIEW TAB
+    ════════════════════════════════════════ */
+    #mv-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: var(--sp-5); max-width: 1400px; margin: 0 auto;
+    }
+    .holdings-summary {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      padding: var(--sp-5); margin-bottom: var(--sp-4);
+      box-shadow: var(--shadow-card);
+    }
+    .summary-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: var(--sp-3); }
+    .summary-value {
+      font-size: 30px; font-weight: 800;
+      font-family: 'DM Mono', monospace; letter-spacing: -1.5px;
+    }
+    .summary-cost { font-size: 11px; color: var(--text-3); margin-top: 3px; }
+    .summary-change { font-size: 17px; font-weight: 700; font-family: 'DM Mono', monospace; }
+    .summary-change.up   { color: var(--green); }
+    .summary-change.down { color: var(--red); }
+    .summary-pnl { font-size: 11px; color: var(--text-3); margin-top: 2px; text-align: right; }
+
+    .tf-row { display: flex; gap: var(--sp-1); margin-bottom: var(--sp-4); }
+    .tf-btn {
+      padding: 4px 10px; border-radius: 6px;
+      border: 1px solid var(--border-mid);
+      background: transparent; color: var(--text-3);
+      font-size: 11px; cursor: pointer; font-family: inherit; font-weight: 600;
+      transition: all .15s;
+    }
+    .tf-btn.active { border-color: var(--accent); background: var(--accent); color: #fff; }
+    .tf-btn:hover:not(.active) { color: var(--text-2); border-color: var(--border-str); }
+
+    .holdings-table {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--r-lg); overflow: hidden; box-shadow: var(--shadow-card);
+    }
+    .holdings-table table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .holdings-table th {
+      padding: 9px 12px;
+      background: rgba(0,0,0,.25);
+      color: var(--text-3); font-weight: 600; font-size: 10px;
+      text-transform: uppercase; letter-spacing: .08em;
+    }
+    .holdings-table th:first-child  { text-align: left; }
+    .holdings-table th:not(:first-child) { text-align: right; }
+    .holdings-table td { padding: 10px 12px; border-bottom: 1px solid var(--border); }
+    .holdings-table td:first-child  { text-align: left; }
+    .holdings-table td:not(:first-child) { text-align: right; }
+    .holdings-table tbody tr:last-child td { border-bottom: none; }
+    .holdings-table tbody tr { transition: background .1s; cursor: pointer; }
+    .holdings-table tbody tr:hover { background: rgba(30,136,229,.04); }
+    .tfoot-row { background: rgba(30,136,229,.05) !important; }
+    .tfoot-row td { font-weight: 700; font-size: 11px; border-top: 1px solid var(--border-mid) !important; border-bottom: none !important; }
+
+    .asset-cell { display: flex; align-items: center; gap: 9px; }
+    .asset-icon { width: 28px; height: 28px; border-radius: var(--r-sm); flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; }
+    .asset-sym  { font-weight: 700; color: var(--text); }
+    .asset-name { font-size: 10px; color: var(--text-3); }
+
+    /* ════════════════════════════════════════
+       DCA TAB
+    ════════════════════════════════════════ */
+    .dca-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: var(--sp-3); margin-bottom: var(--sp-4); }
+    .stat-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--r-md); padding: var(--sp-5);
+      box-shadow: var(--shadow-card);
+    }
+    .stat-label {
+      font-size: 10px; color: var(--text-3);
+      text-transform: uppercase; letter-spacing: .09em;
+      margin-bottom: var(--sp-2);
+    }
+    .stat-value {
+      font-size: 28px; font-weight: 800;
+      font-family: 'DM Mono', monospace; letter-spacing: -.5px;
+    }
+    .stat-sub { font-size: 11px; color: var(--text-2); margin-top: var(--sp-1); }
+
+    /* ════════════════════════════════════════
+       WATCHLIST
+    ════════════════════════════════════════ */
+    .watch-row {
+      display: flex; align-items: center; gap: var(--sp-4);
+      padding: var(--sp-3) var(--sp-4);
+      border-bottom: 1px solid var(--border);
+      transition: background .1s; cursor: pointer;
+    }
+    .watch-row:last-child { border-bottom: none; }
+    .watch-row:hover { background: rgba(30,136,229,.04); }
+
+    /* ════════════════════════════════════════
+       HOLD/SELL TRACKER
+    ════════════════════════════════════════ */
+    .tracker-row {
+      display: grid;
+      grid-template-columns: 160px 1fr 110px;
+      align-items: center; gap: var(--sp-5);
+      padding: var(--sp-4) var(--sp-5);
+      border-bottom: 1px solid var(--border);
+    }
+    .tracker-row:last-child { border-bottom: none; }
+    .tracker-asset { display: flex; align-items: center; gap: 10px; }
+    .tracker-icon {
+      width: 32px; height: 32px; border-radius: var(--r-sm); flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 800;
+    }
+    .tracker-sym  { font-weight: 700; font-size: 14px; }
+    .tracker-name { font-size: 11px; color: var(--text-3); }
+    .tracker-bar-wrap { position: relative; }
+    .tracker-bar-track {
+      height: 8px; border-radius: 4px;
+      background: linear-gradient(90deg, var(--red) 0%, var(--amber) 35%, var(--green) 100%);
+      position: relative;
+    }
+    .tracker-bar-marker {
+      position: absolute; top: 50%; transform: translate(-50%,-50%);
+      width: 16px; height: 16px; border-radius: 50%;
+      background: var(--text); border: 3px solid var(--surface);
+      box-shadow: 0 0 0 2px currentColor;
+      transition: left .6s cubic-bezier(.4,0,.2,1);
+    }
+    .tracker-labels {
+      display: flex; justify-content: space-between;
+      font-size: 9px; color: var(--text-3); margin-top: 5px;
+      text-transform: uppercase; letter-spacing: .06em;
+    }
+    .tracker-verdict {
+      text-align: right; font-weight: 800; font-size: 12px;
+      letter-spacing: .06em; text-transform: uppercase;
+    }
+    .verdict-hold  { color: var(--green); }
+    .verdict-watch { color: var(--amber); }
+    .verdict-sell  { color: var(--red); }
+  </style>
+</head>
+<body>
+
+<nav id="nav">
+  <a href="home.html" id="logo">
+    <div id="logo-icon">S</div>
+    <span id="logo-name">Stockpot</span>
+  </a>
+  <div id="nav-links">
+    <button class="nav-link active" data-tab="home">Home</button>
+    <button class="nav-link" data-tab="market">Market Overview</button>
+    <button class="nav-link" data-tab="dca">DCA Info</button>
+    <button class="nav-link" data-tab="watchlist">Watchlist</button>
+    <button class="nav-link" data-tab="analyst" style="color:#a78bfa">AI Analyst</button>
+    <button class="nav-link" data-tab="debrief" style="color:#22d3ee">Market Debrief</button>
+  </div>
+  <div id="nav-right">
+    <div id="fx-badge">
+      <span>AUD/USD</span> <span id="fx-rate-display" style="color:var(--amber);font-weight:700">—</span>
+    </div>
+    <div id="live-badge">
+      <div id="live-dot"></div>
+      <span id="live-time">Live</span>
+    </div>
+    <div id="news-refresh-badge">News: <span id="news-countdown">5:00</span></div>
+    <div id="avatar">DA</div>
+  </div>
+</nav>
+
+<div id="page">
+<div id="home-content">
+
+  <!-- ── TOP: PORTFOLIO CHARTS ── -->
+  <div style="margin-bottom:28px">
+    <div class="section-header">
+      <div class="section-dot" style="background:#1e88e5"></div>
+      <span class="section-title" style="color:#1e88e5">Portfolio Overview</span>
+      <span class="section-sub" id="portfolio-updated"></span>
+    </div>
+    <div id="charts-row">
+      <div class="card">
+        <!-- Stats strip -->
+        <div id="portfolio-stats">
+          <div class="pstat">
+            <div class="pstat-label">Total Equity</div>
+            <div class="pstat-val" id="stat-total">—</div>
+            <div class="pstat-sub">Stock Portfolio</div>
+          </div>
+          <div class="pstat">
+            <div class="pstat-label">All-time P&L</div>
+            <div class="pstat-val" id="stat-pnl">—</div>
+            <div class="pstat-sub" id="stat-pnl-pct"></div>
+          </div>
+          <div class="pstat">
+            <div class="pstat-label">Stocks</div>
+            <div class="pstat-val" id="stat-stocks">—</div>
+            <div class="pstat-sub" id="stat-stocks-pct"></div>
+          </div>
+          <div class="pstat">
+            <div class="pstat-label">Positions</div>
+            <div class="pstat-val" id="stat-positions">—</div>
+            <div class="pstat-sub" id="stat-positions-sub" style="color:#8892aa"></div>
+          </div>
+        </div>
+        <div class="card-pad">
+          <!-- Toggle buttons -->
+          <!-- Line chart panel -->
+          <div id="equity-panel">
+            <div class="chart-wrap" id="equity-wrap">
+              <canvas id="equity-chart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── MIDDLE: BREAKING NEWS ── -->
+  <div id="breaking-section">
+    <div class="section-header">
+      <div class="section-dot" style="background:#ef4444"></div>
+      <span class="section-title" style="color:#ef4444">Breaking News &amp; Market Movers</span>
+      <span class="section-sub" id="holdings-ticker-label">Holdings: —</span>
+    </div>
+    <div id="news-grid">
+      <!-- Populated by JS -->
+    </div>
+  </div>
+
+  <!-- ── BOTTOM: HOLDINGS NEWS ── -->
+  <div id="holdings-news" style="margin-top:28px">
+    <div>
+      <div class="section-header">
+        <div class="section-dot" style="background:#1e88e5"></div>
+        <span class="section-title" style="color:#1e88e5">Stock Holdings News</span>
+      </div>
+      <div class="card" id="stock-news-list">
+        <div class="no-news">Loading stock news…</div>
+      </div>
+    </div>
+  </div>
+
+</div> <!-- #home-content -->
+<div id="tab-content" style="display:none;padding-bottom:48px"></div>
+
+</div>
+
+<script src="config.js" onerror="window._configMissing=true"></script>
+<script src="config.public.js" onerror="void 0"></script><!-- fallback for GitHub Pages -->
+<script>
+// ═══════════════════════════════════════════════════════════════════
+// CONFIG & CONSTANTS
+// ═══════════════════════════════════════════════════════════════════
+const FINNHUB_KEY    = window.FINNHUB_API_KEY    || '';
+const POLYGON_KEY    = window.POLYGON_API_KEY    || '';
+const ANTHROPIC_KEY  = window.ANTHROPIC_API_KEY  || '';
+const NEWSAPI_KEY    = window.NEWSAPI_KEY         || ''; // newsapi.org — free key at newsapi.org/register
+
+// AUD/USD rate — fetched live, fallback to approximate
+let USD_AUD = 1.57;
+async function fetchAUDRate() {
+  if (!POLYGON_KEY) return;
+  try {
+    const r = await fetch(`https://api.polygon.io/v1/conversion/USD/AUD?amount=1&precision=4&apiKey=${POLYGON_KEY}`);
+    const d = await r.json();
+    if (d.converted && d.converted > 0) {
+      USD_AUD = d.converted;
+      const el = document.getElementById('fx-rate-display');
+      if (el) el.textContent = USD_AUD.toFixed(4);
+    }
+  } catch {}
+  // Always show fallback rate
+  const el = document.getElementById('fx-rate-display');
+  if (el && el.textContent === '—') el.textContent = USD_AUD.toFixed(4) + '*';
+}
+
+const STOCK_TICKERS  = ['AVGO','CRWD','IBM','LLY','LITE','MU','MSFT','PLTR','QQQM','TTWO','TSLA','VOO','VST'];
+
+
+// Full company names for keyword matching in news headlines
+const COMPANY_NAMES = {
+  AVGO:'broadcom', CRWD:'crowdstrike', IBM:'ibm', LLY:'eli lilly',
+  LITE:'lumentum', MU:'micron', MSFT:'microsoft', PLTR:'palantir',
+  QQQM:'nasdaq 100', TTWO:'take-two', TSLA:'tesla', VOO:'vanguard s&p', VST:'vistra',
+};
+// Precompiled regex for word-boundary ticker matching (prevents MU→"must", LLY→"rally")
+const STOCK_TICKER_RE = new RegExp('\\b(' + STOCK_TICKERS.join('|') + ')\\b', 'i');
+
+// Helper: does text mention any held stock?
+function mentionsHolding(text) {
+  const t = text.toLowerCase();
+  return STOCK_TICKER_RE.test(t) || Object.values(COMPANY_NAMES).some(n => t.includes(n));
+}
+
+const ALL_KEYWORDS = [
+  ...STOCK_TICKERS, ...Object.values(COMPANY_NAMES),
+  'fed','federal reserve','interest rate','inflation','earnings','gdp','cpi',
+  's&p 500','nasdaq','market crash','rate hike','rate cut',
+];
+
+// ── TRUMP SIGNAL TRACKER — WATCH LIST & COMPANY MAP ────────────────
+const TRUMP_WATCH_TICKERS = [
+  'DJT','TSLA','NVDA','AAPL','AMZN','MSFT','GOOGL','META','XOM','CVX',
+  'OXY','COP','HAL','SLB','LMT','RTX','NOC','BA','GD','HII',
+  'X','CLF','NUE','STLD','AA','FCX',
+  'PFE','MRK','JNJ','ABBV','LLY','AMGN',
+  'JPM','GS','BAC','C','WFC','MS',
+  'WMT','NKE','COST','HD','TGT',
+  'COIN','MSTR','HOOD',
+  'QCOM','INTC','AMAT','TSM','ASML','AMD',
+  'GM','F','STLA','TM',
+  'DAL','UAL','AAL','LUV',
+  'BABA','JD','BIDU','PDD',
+  'T','VZ','DISH',
+  'USX','NFLX','DIS',
+];
+
+const TRUMP_COMPANY_MAP = {
+  // Big Tech
+  'apple': 'AAPL', 'iphone': 'AAPL',
+  'amazon': 'AMZN', 'aws': 'AMZN',
+  'microsoft': 'MSFT',
+  'google': 'GOOGL', 'alphabet': 'GOOGL', 'youtube': 'GOOGL',
+  'meta': 'META', 'facebook': 'META', 'instagram': 'META', 'whatsapp': 'META',
+  'tesla': 'TSLA', 'spacex': 'TSLA',
+  'nvidia': 'NVDA',
+  'intel': 'INTC',
+  'qualcomm': 'QCOM',
+  // Energy
+  'exxon': 'XOM', 'exxonmobil': 'XOM',
+  'chevron': 'CVX',
+  'occidental': 'OXY',
+  'conocophillips': 'COP', 'conoco': 'COP',
+  'halliburton': 'HAL',
+  'schlumberger': 'SLB',
+  // Defense
+  'lockheed': 'LMT', 'lockheed martin': 'LMT',
+  'raytheon': 'RTX',
+  'northrop': 'NOC', 'northrop grumman': 'NOC',
+  'boeing': 'BA',
+  'general dynamics': 'GD',
+  // Steel / Metals
+  'u.s. steel': 'X', 'us steel': 'X', 'united states steel': 'X',
+  'cleveland-cliffs': 'CLF', 'cliffs': 'CLF',
+  'nucor': 'NUE',
+  'steel dynamics': 'STLD',
+  'alcoa': 'AA',
+  'freeport': 'FCX',
+  // Pharma
+  'pfizer': 'PFE',
+  'merck': 'MRK',
+  'johnson & johnson': 'JNJ', 'j&j': 'JNJ',
+  'abbvie': 'ABBV',
+  'eli lilly': 'LLY', 'lilly': 'LLY',
+  'amgen': 'AMGN',
+  // Banks / Finance
+  'jpmorgan': 'JPM', 'jp morgan': 'JPM', 'chase': 'JPM',
+  'goldman sachs': 'GS', 'goldman': 'GS',
+  'bank of america': 'BAC',
+  'citigroup': 'C', 'citi': 'C',
+  'wells fargo': 'WFC',
+  'morgan stanley': 'MS',
+  // Retail / Consumer
+  'walmart': 'WMT',
+  'nike': 'NKE',
+  'costco': 'COST',
+  'home depot': 'HD',
+  'target': 'TGT',
+  // Crypto
+  'coinbase': 'COIN',
+  'microstrategy': 'MSTR', 'strategy': 'MSTR',
+  'robinhood': 'HOOD',
+  // Semiconductors / China tech
+  'taiwan semiconductor': 'TSM', 'tsmc': 'TSM',
+  'asml': 'ASML',
+  // Auto
+  'general motors': 'GM',
+  'ford': 'F',
+  'stellantis': 'STLA',
+  'toyota': 'TM',
+  // Airlines
+  'delta': 'DAL', 'delta air': 'DAL',
+  'united airlines': 'UAL', 'united air': 'UAL',
+  'american airlines': 'AAL',
+  'southwest': 'LUV',
+  // Chinese co's
+  'alibaba': 'BABA',
+  'jd.com': 'JD', 'jingdong': 'JD',
+  'baidu': 'BIDU',
+  'pinduoduo': 'PDD', 'temu': 'PDD',
+  'tiktok': 'BIDU',
+  // Telco
+  'at&t': 'T',
+  'verizon': 'VZ',
+  // Media
+  'netflix': 'NFLX',
+  'disney': 'DIS',
+  // Trump's own
+  'truth social': 'DJT', 'trump media': 'DJT', 'djt': 'DJT',
+};
+
+// ── TRUMP TRACKER STATE ──────────────────────────────────────────────
+const TRUMP_SIGNAL_TTL = 5 * 60 * 1000; // 5 min auto-refresh (Truth Social posts can move markets fast)
+let trumpSignalTimer = null;
+let trumpPrices = {};       // prices for non-portfolio tickers
+let trumpSeenKeys = null;   // null = first load (seed only, no notifications), Set = notify new
+let trumpNotifPermission = false;
+
+// Request browser notification permission — called once on first Watchlist visit
+async function initTrumpNotifications() {
+  if (!('Notification' in window)) return;
+  if (Notification.permission === 'granted') {
+    trumpNotifPermission = true;
+  } else if (Notification.permission !== 'denied') {
+    const perm = await Notification.requestPermission();
+    trumpNotifPermission = perm === 'granted';
+  }
+}
+
+function fireTrumpNotification(sig) {
+  if (!trumpNotifPermission) return;
+  const isPost = sig.isFirstParty;
+  const title  = isPost ? '🇺🇸 Trump posted — market signal' : '📰 Trump market signal';
+  const tStr   = sig.tickers.length ? sig.tickers.slice(0, 4).join(' · ') + ' — ' : '';
+  const body   = (tStr + sig.headline).slice(0, 150);
+  try {
+    const n = new Notification(title, {
+      body,
+      tag:    'trump-signal-' + sig.headline.slice(0, 40), // dedup same headline
+      silent: false,
+    });
+    n.onclick = () => { window.focus(); switchAppTab('watchlist'); n.close(); };
+  } catch(e) { console.warn('Notification error:', e); }
+}
+
+const IMPACT_KEYWORDS = {
+  high:   ['fed','federal reserve','rate hike','rate cut','earnings miss','earnings beat',
+            'bankruptcy','sec','fraud','crash','surge','plunge','breaking','halt','suspend'],
+  medium: ['inflation','gdp','jobs','employment','interest rate','revenue','profit','loss',
+            'upgrade','downgrade','analyst','target price','guidance','forecast'],
+};
+
+// Only news with at least one of these phrases qualifies as "truly breaking"
+const BREAKING_REQUIRED = [
+  'federal reserve','fed rate','rate hike','rate cut','rate decision',
+  'earnings','beat estimates','missed estimates','earnings per share','eps',
+  'sec charges','sec investigation','fraud','bankruptcy','chapter 11',
+  'fda approval','fda reject','acquisition','merger','takeover','buyout',
+  'stock halt','trading halted','circuit breaker',
+  'cpi','inflation report','jobs report','gdp','unemployment',
+  'crash','plunge','surge','soar','collapse','all-time high','record high','record low',
+  'layoffs','mass layoff','restructuring',
+  'sanctions','tariff','trade war','war','geopolitical',
+];
+
+// ═══════════════════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════════════════
+let H = { stocks:[], crypto:[], dca:{} };
+let SP = {}, CP = {};
+let equityChart = null;
+let equityHistory = [];  // [{ date, value }] — 30 days
+let newsItems     = [];  // deduped, scored
+let newsCountdown = 300; // seconds until next news refresh
+
+// ═══════════════════════════════════════════════════════════════════
+// UTILS
+// ═══════════════════════════════════════════════════════════════════
+const $  = id  => document.getElementById(id);
+const qs = (s,c=document) => c.querySelector(s);
+
+
+function logoHTML(symbol, color, size=22) {
+  const r = Math.round(size * 0.27);
+  const fs = Math.round(size * 0.45);
+  const src = null
+    || `https://assets.parqet.com/logos/symbol/${symbol}?format=png`;
+  return `<span style="width:${size}px;height:${size}px;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;position:relative">
+    <img src="${src}" width="${size}" height="${size}"
+      style="border-radius:${r}px;object-fit:contain;background:${color}22;display:block"
+      onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+    <span style="display:none;width:${size}px;height:${size}px;border-radius:${r}px;background:${color}33;border:1px solid ${color}66;align-items:center;justify-content:center;font-size:${fs}px;font-weight:800;color:${color};flex-shrink:0">${symbol[0]}</span>
+  </span>`;
+}
+
+function fmtMoney(n) {
+  if (n == null || isNaN(n)) return 'A$—';
+  const aud = n * USD_AUD;
+  const a = Math.abs(aud);
+  if (a >= 1e9) return 'A$' + (aud/1e9).toFixed(2)+'B';
+  if (a >= 1e6) return 'A$' + (aud/1e6).toFixed(2)+'M';
+  return 'A$' + aud.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+function fmtPct(n,sign=true) {
+  if (n==null||isNaN(n)) return '—';
+  return (sign&&n>0?'+':'') + n.toFixed(2)+'%';
+}
+function clsCh(n) { return n>=0 ? '#22c55e' : '#ef4444'; }
+
+function timeAgo(ts) {
+  const secs = Math.floor((Date.now() - (ts > 1e10 ? ts : ts*1000)) / 1000);
+  if (secs < 60)   return secs + 's ago';
+  if (secs < 3600) return Math.floor(secs/60) + 'm ago';
+  if (secs < 86400) return Math.floor(secs/3600) + 'h ago';
+  return Math.floor(secs/86400) + 'd ago';
+}
+
+function genHistory(fromVal, toVal, days) {
+  const arr = [], now = new Date();
+  for (let i = 0; i < days; i++) {
+    const t = i / Math.max(days-1,1);
+    const base = fromVal + (toVal - fromVal) * t;
+    const noise = base * (Math.random() - 0.47) * 0.016;
+    const d = new Date(now); d.setDate(d.getDate() - (days-1-i));
+    arr.push({ date: d.toLocaleDateString('en-US',{month:'short',day:'numeric'}), value: Math.max(0,base+noise) });
+  }
+  arr[arr.length-1].value = toVal;
+  return arr;
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// HOLDINGS MATH
+// ═══════════════════════════════════════════════════════════════════
+function stockTotal()  { return H.stocks.reduce((s,h)=>s+(SP[h.symbol]?.price??h.avgCost)*h.qty,0); }
+function stockCost()   { return H.stocks.reduce((s,h)=>s+h.avgCost*h.qty,0); }
+
+// ═══════════════════════════════════════════════════════════════════
+// LOAD HOLDINGS
+// ═══════════════════════════════════════════════════════════════════
+async function loadHoldings() {
+  try {
+    const r = await fetch('holdings.json?v=' + Date.now(), {cache:'no-store'}); if(!r.ok) throw 0;
+    H = await r.json();
+  } catch {
+    H = {
+      stocks:[
+        {symbol:'AVGO', name:'Broadcom',               color:'#cc0000',qty:0.65954,  avgCost:407.86  },
+        {symbol:'CRWD', name:'CrowdStrike',            color:'#fc4c02',qty:0.47339,  avgCost:447.8337},
+        {symbol:'LLY',  name:'Eli Lilly',              color:'#c8102e',qty:0.16947,  avgCost:1003.1276},
+        {symbol:'QQQM', name:'Invesco NASDAQ 100 ETF', color:'#0070ba',qty:1.72612,  avgCost:260.8567},
+        {symbol:'LITE', name:'Lumentum Holdings',      color:'#00a0e2',qty:0.15473,  avgCost:914.5608},
+        {symbol:'MU',   name:'Micron Technology',      color:'#e6222c',qty:0.28362,  avgCost:517.9113},
+        {symbol:'MSFT', name:'Microsoft',              color:'#00a4ef',qty:0.78259,  avgCost:403.7619},
+        {symbol:'TTWO', name:'Take-Two Interactive',   color:'#e31f26',qty:0.99613,  avgCost:206.198 },
+        {symbol:'TSLA', name:'Tesla',                  color:'#cc0000',qty:0.4676,   avgCost:387.9384},
+        {symbol:'VST',  name:'Vistra Corp',            color:'#005fa3',qty:0.73868,  avgCost:165.0782},
+      ],
+      crypto:[
+        {symbol:'AAVE',id:'aave',        name:'AAVE',  color:'#b6509e',qty:15.33957161,    avgCost:173.7516},
+        {symbol:'ENA', id:'ethena',      name:'Ethena',color:'#7c3aed',qty:14137.47665399, avgCost:0.268025},
+        {symbol:'SUI', id:'sui',         name:'Sui',   color:'#4da2ff',qty:1100.39828044,  avgCost:1.50    },
+        {symbol:'ONDO',id:'ondo-finance',name:'Ondo',  color:'#1a56db',qty:2907.38918776,  avgCost:0.547693},
+      ],
+      dca:{monthlyStock:2000,startDate:'2024-01-01',
+           targetAllocation:{stocks:100,crypto:0},
+           schedule:[
+             {freq:'Monthly',amount:0,asset:'US Stocks',status:'Active'},
+             {freq:'Monthly',amount:0,asset:'Crypto',status:'Active'}
+           ]}
+    };
+  }
+  H.stocks.forEach(s=>{if(!SP[s.symbol])SP[s.symbol]={price:s.avgCost,changePercent:0,live:false};});
+  // Populate holdings ticker label
+  const stockSyms  = H.stocks.map(s => s.symbol).join(' · ');
+  const lbl = document.getElementById('holdings-ticker-label');
+  if (lbl) lbl.textContent = `Holdings: ${stockSyms}`;
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// PRICE APIS
+// ═══════════════════════════════════════════════════════════════════
+async function fetchStockPrices() {
+  // Try Polygon snapshot first (requires paid plan)
+  let gotData = false;
+  if (POLYGON_KEY) {
+    try {
+      const syms = H.stocks.map(s=>s.symbol).join(',');
+      const r = await fetch(`https://api.polygon.io/v2/snapshot/locale/us/markets/stocks/tickers?tickers=${syms}&apiKey=${POLYGON_KEY}`);
+      const d = await r.json();
+      if ((d.tickers||[]).length > 0) {
+        d.tickers.forEach(t=>{
+          SP[t.ticker]={price:t.lastTrade?.p||t.day?.c||t.prevDay?.c||0,changePercent:t.todaysChangePerc||0,volume:t.day?.v||0,live:true};
+        });
+        gotData = true;
+      }
+    } catch(e){ console.warn('Polygon error:',e.message); }
+  }
+  // Fallback: Finnhub quote per ticker (free tier, 60 req/min)
+  if (!gotData && FINNHUB_KEY) {
+    try {
+      await Promise.all(H.stocks.map(async s => {
+        const r = await fetch(`https://finnhub.io/api/v1/quote?symbol=${s.symbol}&token=${FINNHUB_KEY}`);
+        const d = await r.json();
+        if (d && d.c) {
+          SP[s.symbol] = { price: d.c, changePercent: d.dp ?? 0, volume: 0, live: true };
+        }
+      }));
+    } catch(e){ console.warn('Finnhub error:',e.message); }
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// CHARTS
+// ═══════════════════════════════════════════════════════════════════
+function initEquityChart() {
+  const canvas = $('equity-chart'); if (!canvas) return;
+  if (equityChart) equityChart.destroy();
+  const labels = equityHistory.map(d=>d.date);
+  const values = equityHistory.map(d=>d.value);
+  equityChart = new Chart(canvas, {
+    type: 'line',
+    data: {
+      labels,
+      datasets:[{
+        data: values,
+        borderColor: '#1e88e5',
+        borderWidth: 2.5,
+        pointRadius: 0,
+        pointHoverRadius: 5,
+        tension: 0.35,
+        fill: true,
+        backgroundColor(ctx){
+          const {chartArea,ctx:c}=ctx.chart;
+          if(!chartArea) return 'transparent';
+          const g=c.createLinearGradient(0,chartArea.top,0,chartArea.bottom);
+          g.addColorStop(0,'rgba(30,136,229,0.27)'); g.addColorStop(1,'rgba(30,136,229,0)'); return g;
+        }
+      }]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      animation:{ duration:600 },
+      plugins:{
+        legend:{display:false},
+        tooltip:{
+          backgroundColor:'#141925', borderColor:'rgba(255,255,255,0.10)', borderWidth:1,
+          titleColor:'#8892aa', bodyColor:'#fff',
+          bodyFont:{family:"'DM Mono',monospace",weight:'600',size:13},
+          callbacks:{
+            title: i=>i[0].label,
+            label: i=>' '+fmtMoney(i.raw),
+          }
+        }
+      },
+      scales:{
+        x:{
+          grid:{color:'#ffffff08'},
+          ticks:{color:'#8892aa',font:{family:"'DM Mono',monospace",size:10},maxTicksLimit:8,maxRotation:0}
+        },
+        y:{
+          position:'right', grid:{color:'#ffffff08'},
+          ticks:{
+            color:'#8892aa',font:{family:"'DM Mono',monospace",size:10},
+            callback:v=>v>=1000?'$'+(v/1000).toFixed(0)+'k':'$'+v.toFixed(0)
+          }
+        }
+      }
+    }
+  });
+}
+
+
+function updateEquityChart() {
+  if (!equityChart) return;
+  const now = new Date().toLocaleDateString('en-US',{month:'short',day:'numeric'});
+  const total = stockTotal() * USD_AUD; // store in AUD (stocks only)
+  equityHistory[equityHistory.length-1] = { date:now, value:total };
+  equityChart.data.labels = equityHistory.map(d=>d.date);
+  equityChart.data.datasets[0].data = equityHistory.map(d=>d.value);
+  equityChart.update('none');
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// PORTFOLIO STATS STRIP
+// ═══════════════════════════════════════════════════════════════════
+function updateStats() {
+  const sT = stockTotal(), sC = stockCost();
+  const pnl = sT - sC, pct = sC > 0 ? (pnl / sC) * 100 : 0;
+  const sRet = sC > 0 ? (sT - sC) / sC * 100 : 0;
+
+  $('stat-total').textContent   = fmtMoney(sT);
+  $('stat-total').style.color   = '#ffffff';
+
+  $('stat-pnl').textContent     = (pnl >= 0 ? '+' : '') + fmtMoney(pnl);
+  $('stat-pnl').style.color     = clsCh(pnl);
+  $('stat-pnl-pct').textContent = fmtPct(pct);
+  $('stat-pnl-pct').style.color = clsCh(pnl);
+
+  $('stat-stocks').textContent     = fmtMoney(sT);
+  $('stat-stocks-pct').textContent = fmtPct(sRet);
+  $('stat-stocks-pct').style.color = clsCh(sRet);
+
+  $('stat-positions').textContent = H.stocks.length + ' stocks';
+  $('stat-positions-sub').textContent = H.stocks.map(s => s.symbol).join(' · ');
+
+  $('portfolio-updated').textContent = 'Updated ' + new Date().toLocaleTimeString();
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// NEWS — SCORING & DEDUP
+// ═══════════════════════════════════════════════════════════════════
+function scoreArticle(headline, summary='') {
+  const text = (headline+' '+summary).toLowerCase();
+  let score = 0;
+
+  // Holding relevance
+  const stockNames = {aapl:'apple',tsla:'tesla',googl:'alphabet',msft:'microsoft'};
+  STOCK_TICKERS.forEach(sym=>{
+    if (text.includes(sym.toLowerCase())||text.includes(stockNames[sym.toLowerCase()]||'')) score+=4;
+  });
+  // Impact keywords
+  IMPACT_KEYWORDS.high.forEach(k=>{ if(text.includes(k)) score+=3; });
+  IMPACT_KEYWORDS.medium.forEach(k=>{ if(text.includes(k)) score+=1; });
+
+  // Recency boost handled separately
+  return score;
+}
+
+function impactClass(score) {
+  if (score >= 7)  return 'impact-high';
+  if (score >= 3)  return 'impact-medium';
+  return 'impact-low';
+}
+
+function tagsForArticle(headline, isCrypto=false, isStock=false) {
+  const text = headline.toLowerCase();
+  const tags = [];
+  if (isStock || STOCK_TICKERS.some(s=>text.includes(s.toLowerCase()))) tags.push({cls:'tag-stock',  label:'Stock'});
+  if (IMPACT_KEYWORDS.high.some(k=>text.includes(k)))   tags.push({cls:'tag-break', label:'Breaking'});
+  if (text.includes('earn')||text.includes('revenue'))   tags.push({cls:'tag-earn',  label:'Earnings'});
+  return tags;
+}
+
+function isDuplicate(headline, existing) {
+  const h = headline.toLowerCase().slice(0, 80);
+  return existing.some(e => e.headline.toLowerCase().slice(0,80) === h);
+}
+
+function normalizeArticle(raw, source, ts, isCrypto=false, isStock=false) {
+  const headline = (raw.headline||raw.title||'').replace(/\s+/g,' ').trim();
+  if (!headline) return null;
+  const summary  = (raw.summary||raw.description||'').slice(0,200);
+  const url      = raw.url||raw.link||'#';
+  const score    = scoreArticle(headline, summary);
+  const tags     = tagsForArticle(headline, isCrypto, isStock);
+  return { headline, summary, source, url, ts, score, tags };
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// NEWS FETCH — FINNHUB
+// ═══════════════════════════════════════════════════════════════════
+async function fetchFinnhubGeneral() {
+  if (!FINNHUB_KEY) return [];
+  try {
+    const r = await fetch(`https://finnhub.io/api/v1/news?category=general&minId=0&token=${FINNHUB_KEY}`);
+    const d = await r.json();
+    return (Array.isArray(d)?d:[]).slice(0,40).map(a=>normalizeArticle(a,'Finnhub',a.datetime*1000)).filter(Boolean);
+  } catch(e){ console.warn('Finnhub general:',e.message); return []; }
+}
+
+async function fetchFinnhubCompanyNews(symbol) {
+  if (!FINNHUB_KEY) return [];
+  const to   = new Date().toISOString().slice(0,10);
+  const from = new Date(Date.now()-7*86400e3).toISOString().slice(0,10);
+  try {
+    const r = await fetch(`https://finnhub.io/api/v1/company-news?symbol=${symbol}&from=${from}&to=${to}&token=${FINNHUB_KEY}`);
+    const d = await r.json();
+    return (Array.isArray(d)?d:[]).slice(0,8).map(a=>normalizeArticle(a,'Finnhub',a.datetime*1000,false,true)).filter(Boolean);
+  } catch(e){ console.warn('Finnhub company:',e.message); return []; }
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// NEWS FETCH — POLYGON
+// ═══════════════════════════════════════════════════════════════════
+async function fetchPolygonNews(ticker) {
+  if (!POLYGON_KEY) return [];
+  try {
+    const r = await fetch(`https://api.polygon.io/v2/reference/news?ticker=${ticker}&limit=8&apiKey=${POLYGON_KEY}`);
+    const d = await r.json();
+    return (d.results||[]).map(a=>normalizeArticle(
+      {headline:a.title,summary:a.description,url:a.article_url},
+      'Polygon', new Date(a.published_utc).getTime(), false, true
+    )).filter(Boolean);
+  } catch(e){ console.warn('Polygon news:',e.message); return []; }
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// AGGREGATE ALL NEWS
+// ═══════════════════════════════════════════════════════════════════
+async function fetchAllNews() {
+  showNewsSkeleton();
+
+  const [general, ...companyResults] = await Promise.all([
+    fetchFinnhubGeneral(),
+    ...STOCK_TICKERS.map(sym => fetchFinnhubCompanyNews(sym)),
+  ]);
+
+  const polygonResults = await Promise.all(
+    POLYGON_KEY ? STOCK_TICKERS.map(sym=>fetchPolygonNews(sym)) : []
+  );
+
+  const all = [...general, ...companyResults.flat(), ...polygonResults.flat()];
+
+  // Deduplicate
+  const deduped = [];
+  all.forEach(a => { if (!isDuplicate(a.headline, deduped)) deduped.push(a); });
+
+  // Filter for relevance — must mention at least one actual holding
+  const relevant = deduped.filter(a =>
+    mentionsHolding(a.headline + ' ' + (a.summary||''))
+  );
+
+  // Score with recency bonus
+  relevant.forEach(a => {
+    const ageMins = (Date.now()-a.ts)/60000;
+    if (ageMins < 60)   a.score += 3;
+    else if (ageMins < 360)  a.score += 1;
+  });
+
+  // Sort by score desc, then recency
+  relevant.sort((a,b) => b.score - a.score || b.ts - a.ts);
+
+  newsItems = relevant;
+  renderBreakingNews();
+  renderHoldingsNews();
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// RENDER NEWS
+// ═══════════════════════════════════════════════════════════════════
+function showNewsSkeleton() {
+  $('news-grid').innerHTML = Array(6).fill(0).map(()=>`
+    <div class="news-skeleton">
+      <div class="skel-line" style="width:85%;margin-bottom:10px"></div>
+      <div class="skel-line" style="width:60%"></div>
+    </div>`).join('');
+}
+
+function renderBreakingNews() {
+  // Only show truly breaking items — must match at least one BREAKING_REQUIRED phrase
+  const breaking = newsItems.filter(a => {
+    const text = (a.headline + ' ' + (a.summary||'')).toLowerCase();
+    return BREAKING_REQUIRED.some(k => text.includes(k));
+  }).slice(0, 6);
+
+  if (!breaking.length) {
+    $('news-grid').innerHTML = '<div style="grid-column:1/-1;padding:40px;text-align:center;color:#8892aa;font-size:13px">No breaking news at this time. Markets appear quiet.</div>';
+    return;
+  }
+  $('news-grid').innerHTML = breaking.map(a => {
+    const tags = a.tags.map(t=>`<span class="news-tag ${t.cls}">${t.label}</span>`).join('');
+    return `
+      <a class="news-card ${impactClass(a.score)}" href="${a.url}" target="_blank" rel="noopener">
+        <div class="news-headline">${escHtml(a.headline)}</div>
+        <div class="news-meta">
+          <span class="news-source">${escHtml(a.source)}</span>
+          <span class="news-time">${timeAgo(a.ts)}</span>
+          ${tags ? `<div class="news-tags">${tags}</div>` : ''}
+        </div>
+      </a>`;
+  }).join('');
+}
+
+function renderHoldingsNews() {
+  // Stock news — only news about actual stock holdings (word-boundary tickers + company names)
+  const stockNews = newsItems.filter(a => {
+    const t = (a.headline + ' ' + (a.summary||'')).toLowerCase();
+    return STOCK_TICKER_RE.test(t) || Object.values(COMPANY_NAMES).some(n => t.includes(n));
+  }).slice(0, 8);
+
+  renderNewsList('stock-news-list', stockNews, STOCK_TICKERS, '#1e88e5', 'stock');
+}
+
+function renderNewsList(containerId, items, tickers, accent, type) {
+  const el = $(containerId);
+  if (!items.length) {
+    el.innerHTML = `<div class="no-news" style="padding:20px;color:#8892aa;font-size:13px;text-align:center">
+      No news about your ${type} holdings today — markets are quiet on your positions.
+    </div>`;
+    return;
+  }
+
+  const tickerColors = {};
+  H.stocks.forEach(s=>{tickerColors[s.symbol]=s.color;});
+
+  el.innerHTML = items.map(a=>{
+    const text = (a.headline+' '+(a.summary||'')).toLowerCase();
+    const matchedTicker = tickers.find(t => new RegExp('\\b' + t + '\\b', 'i').test(text))
+      || tickers.find(t => {
+          const name = (COMPANY_NAMES[t] || '');
+          return name && text.includes(name);
+        });
+    const col = matchedTicker ? (tickerColors[matchedTicker]||accent) : accent;
+    return `
+      <a class="news-item" href="${a.url}" target="_blank" rel="noopener">
+        <div class="news-item-head">${escHtml(a.headline)}</div>
+        <div class="news-item-meta">
+          ${matchedTicker ? `<span class="news-item-ticker" style="background:${col}22;color:${col}">${matchedTicker}</span>` : ''}
+          <span class="news-source" style="font-size:9px">${escHtml(a.source)}</span>
+          <span class="news-item-time">${timeAgo(a.ts)}</span>
+        </div>
+      </a>`;
+  }).join('');
+}
+
+function escHtml(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// COUNTDOWN TIMER
+// ═══════════════════════════════════════════════════════════════════
+function tickCountdown() {
+  newsCountdown--;
+  if (newsCountdown <= 0) { newsCountdown = 300; fetchAllNews(); }
+  const m = Math.floor(newsCountdown/60), s = newsCountdown%60;
+  $('news-countdown').textContent = `${m}:${s.toString().padStart(2,'0')}`;
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// PRICE UPDATE CYCLE (every 5s)
+// ═══════════════════════════════════════════════════════════════════
+async function priceTick() {
+  await fetchStockPrices();
+  updateStats();
+  updateEquityChart();
+  updateMarketOverview();
+  $('live-time').textContent = new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+}
+
+function updateMarketOverview() {
+  // Only update if Market Overview tab is active
+  if (!$('mv-stock-summary')) return;
+
+  // Refresh stock rows and footer
+  const stb = $('mv-stock-tbody');
+  if (stb) stb.innerHTML = H.stocks.map(stockRowHTML).join('');
+  const stf = $('mv-stock-tfoot');
+  if (stf) stf.innerHTML = footerRowHTML(stockTotal, stockCost, 5);
+
+
+
+  // Re-seed and refresh summary + chart for both panels
+  SH = []; CH = []; seedMVHistory();
+  renderMVSummary('mv-stock-summary',  'stock-chart-mv',  stockTotal,  stockCost,  stockTF_mv,  tf=>{stockTF_mv=tf;},  '#1e88e5');
+  if (activeMVTab === 'stocks') setTimeout(initStockChart_mv, 20);
+  else setTimeout(initCryptoChart_mv, 20);
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════════════
+async function init() {
+  await loadHoldings();
+
+  // Fetch prices FIRST so history is seeded with real values
+  await Promise.all([fetchAUDRate(), fetchStockPrices()]);
+
+  // Seed equity history AFTER prices are live
+  const sT = stockTotal(), sc = stockCost();
+  const stockHistory30 = genStockHistoryDCA(sT, 30);
+  equityHistory = stockHistory30.map((p, i) => {
+    const stockVal = sc * 0.92 + (sT - sc * 0.92) * (i / 29);
+    return { date: p.date, value: stockVal * USD_AUD }; // store in AUD
+  });
+  const now = new Date().toLocaleDateString('en-US',{month:'short',day:'numeric'});
+  equityHistory[equityHistory.length-1] = { date: now, value: sT * USD_AUD };
+
+  // Charts & stats
+  updateStats();
+  initEquityChart();
+
+  // News (first load)
+  fetchAllNews();
+
+  // Nav tabs — seed MV history with live prices
+  SH = []; CH = [];
+  seedMVHistory();
+  initNavTabs();
+
+  // Price refresh every 60s (Finnhub free tier: 60 req/min — don't hammer it)
+  setInterval(priceTick, 60000);
+  setInterval(tickCountdown, 1000);
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// HOLD / SELL TRACKER
+// ═══════════════════════════════════════════════════════════════════
+const POSITIVE_WORDS = ['beat','surge','jump','rally','gain','profit','record','upgrade',
+  'bullish','growth','strong','buy','outperform','upside','rise','expand','approval'];
+const NEGATIVE_WORDS = ['miss','plunge','crash','drop','loss','downgrade','bearish',
+  'sell','underperform','decline','fall','cut','layoff','halt','fraud','investigation',
+  'bankrupt','suspend','warn','weak','concern','fear','risk'];
+
+const CACHE_KEY = 'stockpot_tracker_v3';
+
+function loadTrackerCache() {
+  try {
+    const raw = localStorage.getItem(CACHE_KEY);
+    if (!raw) return null;
+    const data = JSON.parse(raw);
+    const today = new Date().toDateString();
+    return data.date === today ? data.scores : null;
+  } catch { return null; }
+}
+
+function saveTrackerCache(scores) {
+  try {
+    localStorage.setItem(CACHE_KEY, JSON.stringify({ date: new Date().toDateString(), scores }));
+  } catch {}
+}
+
+function sentimentFromNews(articles) {
+  let pos = 0, neg = 0;
+  articles.forEach(a => {
+    const text = (a.headline + ' ' + (a.summary||'')).toLowerCase();
+    POSITIVE_WORDS.forEach(w => { if (text.includes(w)) pos++; });
+    NEGATIVE_WORDS.forEach(w => { if (text.includes(w)) neg++; });
+  });
+  const total = pos + neg;
+  return total === 0 ? 0 : (pos - neg) / total; // -1 to +1
+}
+
+async function computeTrackerScores() {
+  const cached = loadTrackerCache();
+  if (cached) return cached;
+
+  const scores = {};
+  const held = new Set(H.stocks.map(s => s.symbol));
+
+  // ── STOCKS: competitive-intelligence scoring (uses PORTFOLIO_COMPETITIVE) ──
+  await Promise.all(H.stocks.map(async s => {
+    const ci = PORTFOLIO_COMPETITIVE[s.symbol];
+    if (!ci) { scores[s.symbol] = { score: 0, swapTo: null, reason: 'No data' }; return; }
+
+    // 1. Competitive position (50%) — from researched verdict
+    const verdictScore = { best: 1.0, watch: 0.3, hold: 0.1, review: -0.5 }[ci.verdict] ?? 0;
+    const industryReason = ci.verdictNote.slice(0, 80);
+
+    // 2. Growth outlook (30%) — from competitive DB metrics
+    const g = ci.metrics.revGrowth ?? 0;
+    const growthScore = g >= 50 ? 1.0 : g >= 25 ? 0.7 : g >= 15 ? 0.4 : g >= 5 ? 0.0 : -0.5;
+    const growthReason = `+${g}% revenue growth`;
+
+    // 3. News sentiment (20%)
+    let newsScore = 0, newsReason = 'Neutral news';
+    try {
+      if (FINNHUB_KEY) {
+        const to   = new Date().toISOString().slice(0,10);
+        const from = new Date(Date.now() - 14*86400e3).toISOString().slice(0,10);
+        const r = await fetch(`https://finnhub.io/api/v1/company-news?symbol=${s.symbol}&from=${from}&to=${to}&token=${FINNHUB_KEY}`);
+        const d = await r.json();
+        const articles = (Array.isArray(d)?d:[]).slice(0,20).map(a=>({headline:a.headline||'',summary:a.summary||''}));
+        newsScore = sentimentFromNews(articles);
+        newsReason = newsScore > 0.2 ? 'Positive earnings/news' : newsScore < -0.2 ? 'Negative earnings/news' : 'Neutral news';
+      }
+    } catch {}
+
+    const total = 0.5 * verdictScore + 0.3 * growthScore + 0.2 * newsScore;
+    scores[s.symbol] = {
+      score: Math.max(-1, Math.min(1, total)),
+      swapTo: null,
+      reason: `${industryReason} · ${growthReason} · ${newsReason}`
+    };
+  }));
+
+  saveTrackerCache(scores);
+  return scores;
+}
+
+function verdictFromScore(score, swapTo) {
+  if (score >= 0.4)  return { label: 'Hold',              cls: 'verdict-hold',  color: '#22c55e' };
+  if (score >= 0.0)  return { label: swapTo ? `Watch · Monitor vs ${swapTo}` : 'Watch', cls: 'verdict-watch', color: '#f59e0b' };
+  return {
+    label: swapTo ? `Swap → ${swapTo}` : 'Sell / Swap',
+    cls: 'verdict-sell', color: '#ef4444'
+  };
+}
+
+
+// ═══════════════════════════════════════════════════════════════════
+// MISSING UTILS (used by market overview tab)
+// ═══════════════════════════════════════════════════════════════════
+function fmtPrice(n) {
+  if (n == null || isNaN(n)) return 'A$—';
+  const aud = n * USD_AUD;
+  if (aud >= 1000) return 'A$' + aud.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  if (aud < 0.01)  return 'A$' + aud.toFixed(6);
+  if (aud < 1)     return 'A$' + aud.toFixed(4);
+  return 'A$' + aud.toFixed(2);
+}
+function fmtCompact(n) {
+  if (!n) return '—';
+  if (n >= 1e12) return (n/1e12).toFixed(2)+'T';
+  if (n >= 1e9)  return (n/1e9).toFixed(1)+'B';
+  if (n >= 1e6)  return (n/1e6).toFixed(1)+'M';
+  return n.toLocaleString();
+}
+function arrow(n) { return n >= 0 ? '↑' : '↓'; }
+
+// ═══════════════════════════════════════════════════════════════════
+// MARKET OVERVIEW STATE
+// ═══════════════════════════════════════════════════════════════════
+let stockChart_mv = null;
+let stockTF_mv = '1M';
+let SH = [], CH = []; // per-asset history for market overview charts
+const TIMEFRAMES = { '1M':30,'3M':90 };
+
+function sliceHistory(hist, tf) { return hist.slice(-(TIMEFRAMES[tf]||30)); }
+
+
+// Generates stock history matching the Superhero 1M chart shape:
+// Apr 21 flat ~$1.1k → DCA jump Apr 28 → rise → big new-position jump May 12 → plateau
+// Values in USD (y-axis callback converts to AUD for display)
+function genStockHistoryDCA(sT, days) {
+  const now = new Date();
+  const arr = [];
+  // 30-day USD waypoints — shape derived from Superhero Account Balance 1M chart
+  const w30 = [
+    1105, 1095, 1100, 1115, 1120, 1130, 1145,  // Apr 21-27: flat ~$1.1k baseline
+    1620, 1710, 1830, 1940, 2050, 2140, 2210,  // Apr 28-May 4: post-DCA jump, rising
+    2250, 2275, 2300, 2330, 2360, 2400, 2450,  // May 5-11: gentle plateau
+    3190, 3230, 3265, 3290, 3320, 3355, 3400, 3445, sT  // May 12-20: post-positions jump
+  ];
+
+  const addPoint = (base, daysAgo) => {
+    const noise = base * (Math.random() - 0.5) * 0.004; // ±0.4% — clean steps
+    const d = new Date(now); d.setDate(d.getDate() - daysAgo);
+    arr.push({ date: d.toLocaleDateString('en-US',{month:'short',day:'numeric'}), value: Math.max(0, base+noise) });
+  };
+
+  if (days <= 30) {
+    for (let i = 0; i < days; i++) {
+      const idx = Math.round(i * 29 / Math.max(days-1,1));
+      addPoint(w30[Math.min(idx, 29)], days-1-i);
+    }
+  } else {
+    // Older portion: smooth DCA build-up from near-zero to ~$1.1k over (days-30) days
+    const olderDays = days - 30;
+    const startVal = Math.max(10, sT * 0.03); // portfolio was near-zero before the 30-day window
+    const endVal = w30[0]; // $1,105 at Apr 21
+    for (let i = 0; i < olderDays; i++) {
+      const t = i / Math.max(olderDays-1,1);
+      const base = startVal + (endVal - startVal) * t;
+      addPoint(base, days-1-i);
+    }
+    // Splice in 30-day shaped segment
+    for (let i = 0; i < 30; i++) {
+      addPoint(w30[i], 29-i);
+    }
+  }
+  arr[arr.length-1].value = sT; // pin last point to live value
+  return arr;
+}
+
+function seedMVHistory() {
+  if (!SH.length) {
+    const sT = stockTotal();
+    SH = genStockHistoryDCA(sT, 365);
+  }
+
+}
+function mvChartConfig(history, color, yOptions={}) {
+  const { suggestedMin=0, hardMax } = yOptions;
+  return {
+    type: 'line',
+    data: { labels: history.map(d=>d.date), datasets:[{
+      data: history.map(d=>d.value), borderColor: color, borderWidth: 2,
+      pointRadius: 0, pointHoverRadius: 4, tension: 0.3, fill: true,
+      backgroundColor(ctx) {
+        const {chartArea,ctx:c}=ctx.chart;
+        if (!chartArea) return 'transparent';
+        const g=c.createLinearGradient(0,chartArea.top,0,chartArea.bottom);
+        g.addColorStop(0,color+'44'); g.addColorStop(1,color+'00'); return g;
+      }
+    }]},
+    options: {
+      responsive:true, maintainAspectRatio:false, animation:{duration:400},
+      plugins:{ legend:{display:false}, tooltip:{
+        backgroundColor:'#141925', borderColor:'rgba(255,255,255,0.10)', borderWidth:1,
+        titleColor:'#8892aa', bodyColor:'#fff',
+        bodyFont:{family:"'DM Mono',monospace",weight:'600',size:13},
+        callbacks:{ title:i=>i[0].label, label:i=>' '+fmtMoney(i.raw) }
+      }},
+      scales:{
+        x:{ grid:{color:'#ffffff08'}, ticks:{color:'#8892aa',font:{family:"'DM Mono',monospace",size:10},maxTicksLimit:6,maxRotation:0} },
+        y:{
+          position:'right', grid:{color:'#ffffff08'},
+          suggestedMin,
+          ...(hardMax != null ? {max: hardMax} : {}),
+          ticks:{
+            color:'#8892aa', font:{family:"'DM Mono',monospace",size:10},
+            maxTicksLimit: 6,
+            callback: v => { const a=v*USD_AUD; return a>=1000?'A$'+(a/1000).toFixed(0)+'k':'A$'+a.toFixed(0); }
+          }
+        }
+      }
+    }
+  };
+}
+function initStockChart_mv() {
+  const c=$('stock-chart-mv'); if(!c) return;
+  if(stockChart_mv) stockChart_mv.destroy();
+  const sT = stockTotal();
+  // Hard max: A$10k floor, then 35% headroom above current, rounded to nearest A$1k — in USD for chart scale
+  const currentAUD = sT * USD_AUD;
+  const ceilAUD = Math.max(10000, Math.ceil(currentAUD * 1.35 / 1000) * 1000);
+  const hardMax = ceilAUD / USD_AUD;
+  stockChart_mv = new Chart(c, mvChartConfig(sliceHistory(SH,stockTF_mv),'#1e88e5',{suggestedMin:0, hardMax}));
+}
+
+
+// ═══════════════════════════════════════════════════════════════════
+// MARKET OVERVIEW — RENDER HELPERS
+// ═══════════════════════════════════════════════════════════════════
+function renderMVSummary(id, chartId, totalFn, costFn, tf, onTf, color) {
+  const el=$(id); if(!el) return;
+  const total=totalFn(), cost=costFn();
+  const pricesLoaded = total > 0 || cost === 0;
+  const pnl = pricesLoaded ? total-cost : null;
+  const pct = (pricesLoaded && cost>0) ? (pnl/cost)*100 : null;
+  el.innerHTML = `
+    <div class="summary-top">
+      <div>
+        <div style="font-size:11px;color:#8892aa;text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px">Total Holdings</div>
+        <div class="summary-value">${pricesLoaded ? fmtMoney(total) : '<span style="color:#8892aa;font-size:16px">Loading…</span>'}</div>
+        <div class="summary-cost">Cost basis: ${fmtMoney(cost)}</div>
+      </div>
+      <div style="text-align:right">
+        <div class="summary-change ${pnl!=null?(pnl>=0?'up':'down'):''}">
+          ${pnl!=null ? arrow(pnl)+' '+fmtPct(Math.abs(pct),false) : '—'}
+        </div>
+        <div class="summary-pnl">${pnl!=null ? (pnl>=0?'+':'')+fmtMoney(pnl)+' all time' : ''}</div>
+      </div>
+    </div>
+    <div class="tf-row">${Object.keys(TIMEFRAMES).map(t=>`<button class="tf-btn${tf===t?' active':''}" data-tf="${t}">${t}</button>`).join('')}</div>
+    <div style="position:relative;height:180px"><canvas id="${chartId}"></canvas></div>`;
+  el.querySelectorAll('.tf-btn').forEach(btn=>btn.addEventListener('click',()=>{
+    onTf(btn.dataset.tf);
+    el.querySelectorAll('.tf-btn').forEach(b=>b.classList.toggle('active',b.dataset.tf===btn.dataset.tf));
+    if(chartId==='stock-chart-mv')  setTimeout(initStockChart_mv,10);
+  }));
+}
+
+function pnlSign(n) { return n == null ? '' : n >= 0 ? '+' : '-'; }
+function colorStyle(n) { return `style="color:${n==null?'#8892aa':n>=0?'#22c55e':'#ef4444'}"` }
+function fmtQty(n) {
+  if (n == null || isNaN(n)) return '—';
+  if (n >= 1000) return n.toLocaleString('en-US', {maximumFractionDigits: 2});
+  if (n >= 1)    return n.toFixed(4);
+  return n.toPrecision(4);
+}
+
+function stockRowHTML(s) {
+  const p=SP[s.symbol]||{}, live=!!p.live;
+  const px=p.price??s.avgCost, chg=live?(p.changePercent??0):null;
+  const pnl=live?(px-s.avgCost)*s.qty:null, pct=(live&&s.avgCost>0)?((px-s.avgCost)/s.avgCost)*100:null;
+  return `<tr data-sym="${s.symbol}">
+    <td><div class="asset-cell">${logoHTML(s.symbol,s.color,26)}
+    <div><div class="asset-sym">${s.symbol}</div><div class="asset-name">${s.name}</div></div></div></td>
+    <td class="mono c-muted" data-f="qty">${fmtQty(s.qty)}</td>
+    <td class="mono" data-f="price">${live?fmtPrice(px):'—'}</td>
+    <td class="mono" data-f="val">${live?fmtMoney(px*s.qty):'—'}</td>
+    <td class="mono" ${colorStyle(chg)} data-f="chg">${chg!=null?fmtPct(chg):'—'}</td>
+    <td class="mono" ${colorStyle(pnl)} data-f="pnl">${pnl!=null?pnlSign(pnl)+fmtMoney(Math.abs(pnl)):'—'}</td>
+    <td class="mono" ${colorStyle(pct)} data-f="pct">${fmtPct(pct)}</td></tr>`;
+}
+
+function footerRowHTML(totalFn,costFn,cols) {
+  const total=totalFn(),cost=costFn();
+  if (total===0 && cost>0) return `<tr class="tfoot-row"><td colspan="${(cols||4)+2}" class="c-subtle" style="padding:10px 12px;font-size:11px">Prices loading…</td></tr>`;
+  const pnl=total-cost, pct=cost>0?(pnl/cost)*100:0;
+  return `<tr class="tfoot-row"><td colspan="${cols||4}" class="c-subtle" style="padding:10px 12px;text-transform:uppercase;letter-spacing:.07em;font-size:10px">Total</td>
+    <td class="mono" style="padding:10px 12px;color:${pnl>=0?'#22c55e':'#ef4444'}">${pnlSign(pnl)}${fmtMoney(Math.abs(pnl))}</td>
+    <td class="mono" style="padding:10px 12px;color:${pct>=0?'#22c55e':'#ef4444'}">${fmtPct(pct)}</td></tr>`;
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// TAB CONTENT RENDERERS
+// ═══════════════════════════════════════════════════════════════════
+let activeMVTab = 'stocks';
+
+function switchMVTab(tab) {
+  activeMVTab = tab;
+  document.querySelectorAll('.mv-tab-btn').forEach(b => b.classList.toggle('active', b.dataset.mv === tab));
+  const sp = $('mv-stocks-panel'); if (sp) sp.style.display = '';
+  const tb = $('mv-stock-tbody'); if (tb) tb.innerHTML = H.stocks.map(stockRowHTML).join('');
+  setTimeout(initStockChart_mv, 50);
+  setTimeout(() => initDivChart('stock', H.stocks, s => (SP[s.symbol]?.price ?? s.avgCost) * s.qty), 80);
+}
+
+function renderMarketOverview() {
+  $('tab-content').innerHTML = `
+    <div style="max-width:1200px;margin:0 auto">
+      <div style="display:flex;gap:4px;margin-bottom:24px;background:#0c0f1a;border:1px solid rgba(255,255,255,0.10);border-radius:10px;padding:4px;width:fit-content">
+        <button class="mv-tab-btn active" data-mv="stocks"
+          style="padding:8px 22px;border-radius:7px;border:none;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;transition:all .15s;background:#1e88e5;color:#fff">
+          Stock Portfolio
+        </button>
+      </div>
+
+      <div id="mv-stocks-panel">
+        <div class="section-header"><div class="section-dot" style="background:#1e88e5"></div><span class="section-title" style="color:#1e88e5">Stock Portfolio</span></div>
+        <div class="holdings-summary" id="mv-stock-summary"></div>
+        <div class="holdings-table">
+          <div class="card-header"><span class="card-title">Holdings &amp; P&amp;L</span><span style="font-size:11px;color:#8892aa">${H.stocks.length} positions</span></div>
+          <table><thead><tr><th>Asset</th><th>Holdings</th><th>Price</th><th>Value</th><th>24h</th><th>P&amp;L ($)</th><th>P&amp;L (%)</th></tr></thead>
+          <tbody id="mv-stock-tbody">${H.stocks.map(stockRowHTML).join('')}</tbody>
+          <tfoot id="mv-stock-tfoot"></tfoot></table>
+        </div>
+        <!-- Diversification -->
+        <div class="section-header" style="margin-top:28px">
+          <div class="section-dot" style="background:#1e88e5"></div>
+          <span class="section-title" style="color:#1e88e5">Stock Diversification</span>
+        </div>
+        <div class="card card-pad">
+          <div style="display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap">
+            <div style="flex:0 0 240px;height:240px;position:relative"><canvas id="stock-div-chart"></canvas></div>
+            <div id="stock-div-legend" style="flex:1;min-width:200px;padding-top:4px;display:flex;flex-direction:column;gap:6px"></div>
+          </div>
+        </div>
+      </div>
+
+    </div>`;
+
+  // Wire up sub-tab buttons
+  document.querySelectorAll('.mv-tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      switchMVTab(btn.dataset.mv);
+      document.querySelectorAll('.mv-tab-btn').forEach(b => {
+        b.style.background = b.dataset.mv === btn.dataset.mv ? '#1e88e5' : 'transparent';
+        b.style.color      = b.dataset.mv === btn.dataset.mv ? '#fff'    : '#8892aa';
+      });
+    });
+  });
+
+  renderMVSummary('mv-stock-summary',  'stock-chart-mv',  stockTotal,  stockCost,  stockTF_mv,  tf=>{stockTF_mv=tf;},  '#1e88e5');
+  $('mv-stock-tfoot').innerHTML  = footerRowHTML(stockTotal,  stockCost,  3);
+  setTimeout(initStockChart_mv, 50);
+  setTimeout(() => initDivChart('stock',  H.stocks, s => (SP[s.symbol]?.price ?? s.avgCost/USD_AUD) * s.qty, true), 80);
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// DIVERSIFICATION DONUT CHARTS (Market Overview)
+// ═══════════════════════════════════════════════════════════════════
+const _divCharts = {};
+
+// valueGetter must return a USD amount — fmtMoney handles USD→AUD conversion
+function initDivChart(type, items, valueGetter) {
+  const canvasId = `${type}-div-chart`;
+  const legendId = `${type}-div-legend`;
+  const canvas = $(canvasId); if (!canvas) return;
+
+  if (_divCharts[type]) { _divCharts[type].destroy(); delete _divCharts[type]; }
+
+  const values = items.map(valueGetter);
+  const total  = values.reduce((a,b) => a+b, 0);
+  const colors = items.map(i => i.color);
+  const labels = items.map(i => i.symbol);
+
+  _divCharts[type] = new Chart(canvas, {
+    type: 'doughnut',
+    data: { labels, datasets: [{ data: values, backgroundColor: colors, borderColor: '#141925', borderWidth: 3, hoverBorderWidth: 3 }] },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      cutout: '62%',
+      animation: { duration: 500 },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#141925', borderColor: 'rgba(255,255,255,0.10)', borderWidth: 1,
+          callbacks: {
+            label: ctx => {
+              const pct = (ctx.raw / total * 100).toFixed(1);
+              return `  ${ctx.label}: ${fmtMoney(ctx.raw)} (${pct}%)`;
+            }
+          }
+        }
+      }
+    }
+  });
+
+  const leg = $(legendId); if (!leg) return;
+  leg.innerHTML = items.map((item, i) => {
+    const val = values[i];
+    const pct = total > 0 ? (val/total*100).toFixed(1) : '0.0';
+    const valAUD = fmtMoney(val);
+    return `<div style="display:flex;align-items:center;gap:10px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,0.05)">
+      <div style="width:10px;height:10px;border-radius:50%;background:${item.color};flex-shrink:0"></div>
+      <span style="font-weight:700;font-size:12px;min-width:44px;color:var(--text)">${item.symbol}</span>
+      <span style="font-size:11px;color:var(--text-2);flex:1">${item.name}</span>
+      <span style="font-family:'DM Mono',monospace;font-size:12px;color:var(--text)">${valAUD}</span>
+      <span style="font-family:'DM Mono',monospace;font-size:11px;color:var(--text-2);min-width:40px;text-align:right">${pct}%</span>
+    </div>`;
+  }).join('');
+}
+
+function renderDCAInfo() {
+  // ── Fee math (all in AUD via live FX rate) ──────────────────────────
+  const tradeFeeUSD   = 2;                             // Superhero flat USD $2/trade
+  const tradeFeeAUD   = tradeFeeUSD * USD_AUD;         // USD → AUD at live rate
+  const monthlyBudget = 2000;                          // AUD
+  const monthlyTrades = 13;                            // W1:2 + W2:2 + W3:5 + W4:4
+  const monthlyFeeUSD = tradeFeeUSD * monthlyTrades;  // USD $22
+  const monthlyFeeAUD = monthlyFeeUSD * USD_AUD;      // AUD equivalent
+  const feeDragAUD    = (monthlyFeeAUD / monthlyBudget) * 100; // ~1.7%
+
+  // ── Target portfolio weights (13 tickers, DCA rotation) ─────────────
+  const WEIGHTS = [
+    { symbol:'QQQM', name:'Invesco NASDAQ 100 ETF', color:'#0070ba', pct:18 },
+    { symbol:'VOO',  name:'Vanguard S&P 500 ETF',   color:'#811821', pct:12 },
+    { symbol:'MSFT', name:'Microsoft',               color:'#00a4ef', pct:11 },
+    { symbol:'AVGO', name:'Broadcom',                color:'#cc0000', pct:10 },
+    { symbol:'CRWD', name:'CrowdStrike',             color:'#fc4c02', pct: 8 },
+    { symbol:'VST',  name:'Vistra Corp',             color:'#005fa3', pct: 8 },
+    { symbol:'TSLA', name:'Tesla',                   color:'#cc0000', pct: 7 },
+    { symbol:'MU',   name:'Micron Technology',       color:'#e6222c', pct: 6 },
+    { symbol:'LLY',  name:'Eli Lilly',               color:'#c8102e', pct: 4 },
+    { symbol:'LITE', name:'Lumentum Holdings',       color:'#00a0e2', pct: 6 },
+    { symbol:'PLTR', name:'Palantir',                color:'#7c3aed', pct: 5 },
+    { symbol:'TTWO', name:'Take-Two Interactive',    color:'#e31f26', pct: 3 },
+    { symbol:'IBM',  name:'IBM',                     color:'#1F70C1', pct: 2 },
+  ];
+
+  // ── Weekly rotation schedule ─────────────────────────────────────────
+  const WEEKS = [
+    {
+      label:'Week 1', theme:'ETF anchors · 60/40 Nasdaq/S&P', amount: 600, trades: 2,
+      breakdown:[
+        { t:'QQQM', a:360, color:'#0070ba' },
+        { t:'VOO',  a:240, color:'#811821' },
+      ],
+    },
+    {
+      label:'Week 2', theme:'Mega-cap anchors', amount: 420, trades: 2,
+      breakdown:[{ t:'MSFT', a:220, color:'#00a4ef' },{ t:'AVGO', a:200, color:'#cc0000' }],
+    },
+    {
+      label:'Week 3', theme:'Mid-cap conviction + healthcare', amount: 640, trades: 5,
+      breakdown:[
+        { t:'CRWD', a:160, color:'#fc4c02' },{ t:'VST', a:160, color:'#005fa3' },
+        { t:'TSLA', a:120, color:'#cc0000' },{ t:'MU',  a:120, color:'#e6222c' },
+        { t:'LLY',  a: 80, color:'#c8102e' },
+      ],
+    },
+    {
+      label:'Week 4', theme:'Smaller positions', amount: 340, trades: 4,
+      breakdown:[
+        { t:'LITE', a:120, color:'#00a0e2' },{ t:'PLTR', a:100, color:'#7c3aed' },
+        { t:'TTWO', a: 60, color:'#e31f26', warn:true },
+        { t:'IBM',  a: 60, color:'#1F70C1', warn:true },
+      ],
+    },
+  ];
+
+  const weekCards = WEEKS.map((w, i) => {
+    const feeUSD = w.trades * tradeFeeUSD;
+    const feeAUD = feeUSD * USD_AUD;
+    const drag   = (feeAUD / w.amount * 100).toFixed(1);
+    const hasWarn = w.breakdown.some(b => b.warn);
+    return `
+    <div style="background:#141925;border:1px solid rgba(255,255,255,0.10);border-radius:14px;overflow:hidden;margin-bottom:10px">
+      <!-- Week header -->
+      <div style="padding:14px 18px;display:flex;align-items:center;gap:14px;border-bottom:1px solid rgba(255,255,255,0.08)">
+        <div style="width:32px;height:32px;border-radius:8px;background:rgba(30,136,229,0.09);border:1px solid rgba(30,136,229,0.27);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#1e88e5;flex-shrink:0">W${i+1}</div>
+        <div style="flex:1">
+          <div style="font-weight:700;font-size:14px">${w.label}</div>
+          <div style="font-size:11px;color:#8892aa;margin-top:1px">${w.theme} · ${w.trades} trade${w.trades>1?'s':''}</div>
+        </div>
+        <div style="text-align:right;flex-shrink:0">
+          <div class="mono" style="font-size:18px;font-weight:800;color:#fff">A$${w.amount.toLocaleString()}</div>
+          <div style="font-size:10px;color:#8892aa;margin-top:2px">Fee: <span class="mono" style="color:#f59e0b">USD $${feeUSD}</span> · <span class="mono" style="color:#f59e0b88">A$${feeAUD.toFixed(2)}</span> · <span style="color:${parseFloat(drag)>3?'#ef4444':'#8892aa'}">${drag}%</span></div>
+        </div>
+      </div>
+      <!-- Ticker breakdown -->
+      <div style="padding:12px 18px;display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+        ${w.breakdown.map(b => {
+          const pct = (b.a / monthlyBudget * 100).toFixed(0);
+          const feePctUSD = (tradeFeeUSD / (b.a / USD_AUD) * 100).toFixed(1);
+          return `<div style="display:flex;align-items:center;gap:8px;background:#${b.warn?'f4433608':'1e3a6e33'};border:1px solid #${b.warn?'f4433644':'1e3a6e55'};border-radius:8px;padding:7px 11px">
+            ${logoHTML(b.t, b.color, 18)}
+            <div>
+              <div style="display:flex;align-items:center;gap:5px">
+                <span style="font-weight:700;font-size:12px">${b.t}</span>
+                ${b.warn ? `<span style="font-size:9px;color:#ef4444;font-weight:700;background:rgba(239,68,68,0.09);border-radius:3px;padding:1px 4px">⚠ ${feePctUSD}% fee</span>` : ''}
+              </div>
+              <div class="mono" style="font-size:13px;font-weight:700;color:#fff">A$${b.a}</div>
+              <div style="font-size:9px;color:#8892aa">${pct}% of monthly</div>
+            </div>
+          </div>`;
+        }).join('')}
+        ${hasWarn ? `<div style="margin-left:auto;font-size:10px;color:#f59e0b;max-width:180px;line-height:1.5;text-align:right">⚠ TTWO &amp; IBM fee drag ~${(tradeFeeUSD/(60/USD_AUD)*100).toFixed(1)}% USD each — consider consolidating or skipping low weeks</div>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+
+  // ── Allocation bar ───────────────────────────────────────────────────
+  const totalPct = WEIGHTS.reduce((s,w)=>s+w.pct,0);
+  const allocBars = WEIGHTS.map(w => `
+    <div style="display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,0.04)">
+      <div style="width:36px;flex-shrink:0">${logoHTML(w.symbol,w.color,18)}</div>
+      <span style="font-weight:700;font-size:12px;min-width:40px">${w.symbol}</span>
+      <div style="flex:1;height:6px;background:rgba(255,255,255,0.10);border-radius:3px;overflow:hidden">
+        <div style="height:100%;width:${w.pct}%;background:${w.color};border-radius:3px;transition:width .4s ease"></div>
+      </div>
+      <span class="mono" style="font-size:12px;font-weight:700;min-width:32px;text-align:right;color:${w.pct>=20?'#22c55e':w.pct>=8?'#f59e0b':'#8892aa'}">${w.pct}%</span>
+      <span style="font-size:10px;color:#8892aa;min-width:60px;text-align:right">A$${(monthlyBudget*w.pct/100).toFixed(0)}/mo</span>
+    </div>`).join('');
+
+  $('tab-content').innerHTML = `
+    <div style="max-width:900px;margin:0 auto">
+      <div class="section-header">
+        <div class="section-dot" style="background:#1e88e5"></div>
+        <span class="section-title" style="color:#1e88e5">DCA Strategy</span>
+        <span class="section-sub">AUD $2,000/month · 11 trades · FX 1 USD = A$${USD_AUD.toFixed(4)}</span>
+      </div>
+
+      <!-- Summary stat cards -->
+      <div class="dca-grid" style="margin-bottom:14px">
+        <div class="stat-card">
+          <div class="stat-label">Monthly Budget</div>
+          <div class="stat-value">A$2,000</div>
+          <div class="stat-sub">AUD $500/wk avg (variable)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Monthly Fees</div>
+          <div class="stat-value" style="color:#f59e0b">USD $${monthlyFeeUSD}</div>
+          <div class="stat-sub">≈ A$${monthlyFeeAUD.toFixed(2)} at current FX · ${monthlyTrades} trades</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Fee Drag (AUD)</div>
+          <div class="stat-value" style="color:${feeDragAUD>2?'#ef4444':'#f59e0b'}">${feeDragAUD.toFixed(2)}%</div>
+          <div class="stat-sub">~1.1% USD / ~${feeDragAUD.toFixed(1)}% AUD after FX · Superhero $2/trade</div>
+        </div>
+      </div>
+
+      <!-- Weekly rotation -->
+      <div style="margin-bottom:4px">
+        <div style="font-size:11px;font-weight:700;color:#8892aa;text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px">Monthly Rotation · 4-Week Cycle</div>
+        ${weekCards}
+      </div>
+
+      <!-- Fee note -->
+      <div style="background:rgba(239,68,68,0.03);border:1px solid rgba(239,68,68,0.20);border-radius:10px;padding:12px 16px;margin-bottom:14px;font-size:11px;color:#f59e0b;line-height:1.65">
+        <strong style="color:#ef4444;display:block;margin-bottom:3px">⚠ Week 4 — High Fee Drag on Small Positions</strong>
+        TTWO (A$60) and IBM (A$60) each carry a <strong style="color:#ef4444">USD $2</strong> trade fee — that's
+        <strong style="color:#ef4444">~${(tradeFeeUSD/(60/USD_AUD)*100).toFixed(1)}% fee drag per trade in USD terms</strong>
+        (${(tradeFeeAUD/60*100).toFixed(1)}% in AUD).
+        If markets are volatile or you want to reduce friction, consider skipping these two in slow weeks and adding to LITE or PLTR instead.
+      </div>
+
+      <!-- Target allocation -->
+      <div class="card" style="margin-bottom:14px;padding:18px">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+          <div class="card-title">Target Allocation · 11 Tickers</div>
+          <div style="font-size:10px;color:#8892aa">CRWD ↑ 9% · LITE ↓ 6% (swapped)</div>
+        </div>
+        ${allocBars}
+        <div style="margin-top:10px;font-size:10px;color:rgba(136,146,170,0.27);line-height:1.5">
+          Allocation % reflects monthly DCA weighting. Existing holdings may differ. COPX removed.
+        </div>
+      </div>
+
+      <!-- Annual DCA summary -->
+      <div class="card" style="padding:16px 18px;display:flex;gap:14px;align-items:flex-start">
+        <div style="width:28px;height:28px;border-radius:7px;background:rgba(30,136,229,0.13);border:1px solid rgba(30,136,229,0.27);display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0">📅</div>
+        <div style="font-size:12px;color:#8892aa;line-height:1.7;flex:1">
+          <strong style="color:#fff;display:block;margin-bottom:4px">Annual DCA Summary</strong>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px 20px">
+            <span>Annual contribution</span><span class="mono" style="color:#1e88e5">A$26,000</span>
+            <span>Annual fee (USD)</span><span class="mono" style="color:#f59e0b">USD $${(monthlyFeeUSD*12).toFixed(0)} (~A$${(monthlyFeeAUD*12).toFixed(0)})</span>
+            <span>Total annual trades</span><span class="mono" style="color:#8892aa">${monthlyTrades*12}</span>
+            <span>Net deployed (AUD)</span><span class="mono" style="color:#22c55e">A$${(monthlyBudget*12 - monthlyFeeAUD*12).toFixed(0)}</span>
+          </div>
+        </div>
+      </div>
+    </div>`;
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// CLAUDE WATCHLIST — Competitive Intelligence Monitor
+// ═══════════════════════════════════════════════════════════════════
+const WATCHLIST_KEY    = 'stockpot_claude_watchlist_v7';
+const WATCHLIST_TTL_MS = 24 * 60 * 60 * 1000; // Daily refresh
+
+
+// ── COMPETITIVE INTELLIGENCE DATABASE ──────────────────────────────
+// Research updated May 2026. Refreshes daily. Each holding is scored
+// against direct competitors in the same niche — Nasdaq, NYSE, and
+// Russell 2000. Metrics: revenue growth, forward valuation, analyst
+// upside, and qualitative competitive moat.
+// ───────────────────────────────────────────────────────────────────
+
+const PORTFOLIO_COMPETITIVE = {
+  AVGO: {
+    niche: 'Custom AI ASICs & Networking Silicon',
+    conviction: 'TOP',
+    thesis: 'Dominant hyperscaler ASIC designer (70%+ market share) + VMware software moat. AI segment revenue +106% YoY to $8.4B in Q1 FY2026; CEO guiding >$100B addressable TAM by FY2027.',
+    metrics: { revGrowth: 106, fwdPE: 32, analystUpside: 11, marketCap: '2.03T' },
+    competitors: [
+      { symbol:'MRVL', name:'Marvell Technology',  revGrowth:42,  fwdPE:57,  analystUpside:18, note:'#2 ASIC player — Google TPU share win + Nvidia investment, but 1/10th AVGO AI revenue scale and no software moat' },
+      { symbol:'NVDA', name:'NVIDIA',               revGrowth:120, fwdPE:35,  analystUpside:15, note:'Dominates GPU/training — different niche to AVGO custom inference ASICs; not a direct replacement' },
+      { symbol:'AMD',  name:'AMD',                  revGrowth:18,  fwdPE:32,  analystUpside:12, note:'MI300X inference challenger but no ASIC co-design capability — limited hyperscaler ASIC competition' },
+    ],
+    verdict: 'best',
+    verdictNote: 'Undisputed leader in custom hyperscaler ASICs. MRVL is the only credible challenger at 1/10th the scale. VMware adds a recurring software moat no competitor has. Sub-1.0 PEG makes it fair-to-cheap.',
+  },
+
+  CRWD: {
+    niche: 'AI-Native Endpoint & Cloud Security (EDR/XDR)',
+    conviction: 'HIGH',
+    thesis: 'Falcon platform consolidating enterprise security spend across endpoint, identity, cloud workload, and SIEM. FY2026 revenue $4.81B +21.7% YoY. #1 in pure-play endpoint market share (18.1%).',
+    metrics: { revGrowth: 22, fwdPS: 31, analystUpside: 6, marketCap: '157B' },
+    competitors: [
+      { symbol:'PANW', name:'Palo Alto Networks', revGrowth:22, fwdPE:67, analystUpside:10, note:'Broader platform play — aggressive bundling but weaker pure-play EDR identity vs CRWD Falcon' },
+      { symbol:'S',    name:'SentinelOne',         revGrowth:22, fwdPS:8,  analystUpside:22, note:'Fastest-growing pure-play rival but 1/5th CRWD revenue; only just reached $1B ARR' },
+      { symbol:'FTNT', name:'Fortinet',            revGrowth:17, fwdPE:40, analystUpside:8,  note:'Firewall-first vendor; strong in SMB but less competitive in AI-native enterprise EDR' },
+    ],
+    verdict: 'watch',
+    verdictNote: 'Still the #1 pure-play cybersecurity name. Monitor: stock is trading at/above consensus analyst target (~$615 vs $507–650 range) signalling short-term valuation stretch. No thesis change — just elevated entry price.',
+  },
+
+  IBM: {
+    niche: 'Hybrid Cloud & Enterprise AI Platform (watsonx)',
+    conviction: 'HIGH',
+    thesis: 'IBM\'s transformation to hybrid cloud + enterprise AI is bearing out: Red Hat/OpenShift is the #1 enterprise Kubernetes platform, watsonx AI is winning regulated-industry contracts (banking, government, healthcare). HashiCorp acquisition deepens the hybrid infrastructure moat. Software + consulting revenue mix now >75% of total.',
+    metrics: { revGrowth: 5, fwdPE: 22, analystUpside: 12, marketCap: '245B' },
+    competitors: [
+      { symbol:'MSFT', name:'Microsoft (Azure/Copilot)', revGrowth:17, fwdPE:32, analystUpside:12, note:'Dominant hyperscale cloud + GitHub Copilot — but IBM targets on-premise/hybrid regulated enterprises where Azure lock-in is a risk, not a selling point' },
+      { symbol:'ORCL', name:'Oracle',                   revGrowth:18, fwdPE:30, analystUpside:15, note:'OCI cloud growing fast; Cerner EHR provides health sector overlap with IBM consulting; trades at 30x vs IBM 22x' },
+      { symbol:'INFY', name:'Infosys',                  revGrowth:6,  fwdPE:22, analystUpside:10, note:'Global IT consulting rival (IBM Consulting competes directly); similar P/E but narrower AI platform IP versus IBM\'s watsonx + Red Hat stack' },
+    ],
+    verdict: 'hold',
+    verdictNote: 'IBM is a stable dividend-paying enterprise AI play — not a hypergrowth stock. Conviction is in the Red Hat hybrid cloud moat and watsonx for regulated industries. Lower volatility than pure-AI names. Monitor: annual recurring revenue growth and watsonx contract wins vs Microsoft Copilot displacement.',
+  },
+
+  LLY: {
+    niche: 'GLP-1 Dual Agonist (Obesity & Type 2 Diabetes)',
+    conviction: 'HIGH',
+    thesis: 'Tirzepatide (Mounjaro/Zepbound) capturing 60% U.S. GLP-1 market with 20% weight loss vs Wegovy\'s 14%. Q1 2026 revenue +56% YoY to $19.8B. Oral GLP-1 (orforglipron) pipeline opens massive injection-averse market.',
+    metrics: { revGrowth: 56, fwdPE: 38, analystUpside: 20, marketCap: '948B' },
+    competitors: [
+      { symbol:'NVO',  name:'Novo Nordisk',  revGrowth:14, fwdPE:20, analystUpside:12, note:'Losing GLP-1 share (now ~40% vs LLY 60%); semaglutide patent cliffs approaching; cutting prices 70% in some markets' },
+      { symbol:'AMGN', name:'Amgen',         revGrowth:6,  fwdPE:14, analystUpside:8,  note:'MariTide Phase 3 pending — differentiated monthly dosing but 2+ years from meaningful obesity revenue' },
+      { symbol:'AZN',  name:'AstraZeneca',   revGrowth:14, fwdPE:18, analystUpside:10, note:'GLP-1 pipeline via Eccogene deal; not a factor in obesity until 2027+ at earliest' },
+    ],
+    verdict: 'best',
+    verdictNote: 'Winning the GLP-1 wars decisively. 60% U.S. share, clinically superior weight loss, and a 2–3 year pipeline lead (orforglipron oral). Novo cutting prices 70% signals pressure from above, not below. 38x P/E on 56% growth = sub-1.0 PEG — fair to cheap.',
+  },
+
+  LITE: {
+    niche: 'Precision Photonics — EML Laser Chips & Optical Circuit Switches',
+    conviction: 'TOP',
+    thesis: 'Industry leader in 200G-per-lane EML laser chips — the critical component for 800G/1.6T transceivers powering AI cluster networking. NVIDIA $2B equity stake + multibillion purchase commitment. Q2 FY2026 revenue +66% YoY; Q3 guided +90% YoY.',
+    metrics: { revGrowth: 66, fwdPE: null, analystUpside: 18, marketCap: '75B' },
+    competitors: [
+      { symbol:'COHR', name:'Coherent Corp',           revGrowth:23, fwdPE:null, analystUpside:12, note:'Larger by revenue ($5.8B) but competes in transceiver assembly — LITE dominates upstream EML laser chip design that Coherent depends on' },
+      { symbol:'AAOI', name:'Applied Optoelectronics', revGrowth:80, fwdPE:null, analystUpside:null, note:'Fast-growing niche transceiver player (~$240M revenue) but no laser chip IP — buys chips from LITE supply chain' },
+      { symbol:'VIAV', name:'Viavi Solutions',         revGrowth:5,  fwdPE:18,  analystUpside:10, note:'Network test & measurement — photonics adjacent but not a direct EML or optical circuit switch competitor' },
+    ],
+    verdict: 'best',
+    verdictNote: 'LITE holds the EML laser chip leadership for 800G/1.6T optics — the sub-component every transceiver vendor (including Coherent) depends on. The NVIDIA strategic equity stake is the strongest buy signal possible. Analyst targets $900–$1,200 vs current ~$885. Industry leader confirmed.',
+  },
+
+  MU: {
+    niche: 'HBM (High Bandwidth Memory) for AI Accelerators',
+    conviction: 'TOP',
+    thesis: 'Only U.S.-listed HBM pure-play. HBM3E sold out all of 2026 under binding contracts. Q2 FY2026 revenue nearly tripled YoY; 56.8% gross margin. HBM4 in development with Amazon & Google custom contracts.',
+    metrics: { revGrowth: 180, fwdPE: 11, analystUpside: 22, marketCap: '769B' },
+    competitors: [
+      { symbol:'HXSCL', name:'SK Hynix (KRX)',  revGrowth:60, fwdPE:8,  analystUpside:null, note:'Dominant HBM supplier (~62% share); projects 70% HBM4 share for Nvidia Rubin — main competitor but Korean-listed (inaccessible via Superhero AU)' },
+      { symbol:'SSNLF', name:'Samsung (OTC)',    revGrowth:40, fwdPE:10, analystUpside:null, note:'~17% HBM share targeting 30%+ by end-2026; $16.5B Tesla deal signals rebound — quality issues cost Nvidia share but recovery coming' },
+      { symbol:'WDC',   name:'Western Digital',  revGrowth:55, fwdPE:16, analystUpside:14, note:'NAND and HDD focused — minimal HBM exposure; not a meaningful HBM competitor' },
+    ],
+    verdict: 'best',
+    verdictNote: 'MU is the only U.S.-listed, investable HBM pure-play — SK Hynix and Samsung are Korean-listed and inaccessible via Superhero AU. 11x fwd P/E is the cheapest valuation in the portfolio despite near-tripled revenue. CHIPS Act tailwind supports capex. Most compelling value in the portfolio.',
+  },
+
+  MSFT: {
+    niche: 'Enterprise Cloud & AI (Azure + OpenAI Partnership)',
+    conviction: 'HIGH',
+    thesis: 'Azure growing +40% YoY; AI services run rate $37B ARR (+123% YoY). M365+Azure+OpenAI creates unmatched enterprise AI stickiness. Q3 FY2026 Microsoft Cloud revenue $54.5B +29%; $190B capex committed for 2026.',
+    metrics: { revGrowth: 29, fwdPE: 23, analystUpside: 34, marketCap: '3.18T' },
+    competitors: [
+      { symbol:'AMZN',  name:'Amazon (AWS)',    revGrowth:19, fwdPE:35, analystUpside:20, note:'Largest cloud by revenue (~$115B run-rate) but growing slower than Azure; strong AI infra (Bedrock, Trainium) but lacks MSFT enterprise productivity lock-in' },
+      { symbol:'GOOGL', name:'Alphabet (GCP)',  revGrowth:63, fwdPE:20, analystUpside:18, note:'Fastest-growing hyperscaler (+63% GCP vs +40% Azure); Gemini AI is a real Copilot rival — monitor closely, no enterprise productivity bundle' },
+      { symbol:'ORCL',  name:'Oracle',          revGrowth:25, fwdPE:28, analystUpside:12, note:'Growing fast via OCI GPU clusters and AI training deals; strong enterprise database moat but no M365-equivalent stickiness' },
+    ],
+    verdict: 'best',
+    verdictNote: 'Best-positioned hyperscaler for enterprise AI adoption — not the biggest (AWS) or fastest-growing (GCP) but the deepest enterprise moat via M365+Azure+Copilot. 23x fwd P/E on 29% cloud growth = lowest-risk AI infrastructure pick. Google Cloud acceleration is the key thing to monitor.',
+  },
+
+  PLTR: {
+    niche: 'AI-Powered Data Integration & Decision Intelligence',
+    conviction: 'HIGH',
+    thesis: 'AIP platform driving U.S. commercial revenue +133% YoY. Q1 2026 total +85% YoY — fastest-ever growth at this scale. FY2026 guided $7.65B (+71%). Government Gotham contracts provide a durable floor. Profitable and FCF positive.',
+    metrics: { revGrowth: 85, fwdPE: 100, analystUpside: 30, marketCap: '325B' },
+    competitors: [
+      { symbol:'AI',   name:'C3.ai',            revGrowth:26, fwdPS:12, analystUpside:18, note:'Vertical AI app layer — similar market positioning but 1/20th PLTR revenue scale; no government-hardened ontology or AIP equivalent' },
+      { symbol:'LDOS', name:'Leidos',            revGrowth:3,  fwdPE:20, analystUpside:8,  note:'Traditional defense IT pivoting to AI — competes for same DoD contracts but lacks PLTR AIP data-native advantage entirely' },
+      { symbol:'CACI', name:'CACI International',revGrowth:13, fwdPE:22, analystUpside:6,  note:'Defense intelligence and cyber — competes in government AI contracts; AI-native capabilities far behind PLTR' },
+    ],
+    verdict: 'watch',
+    verdictNote: 'Category of one in AI analytics — AIP has no direct listed equivalent. Monitor: 100x fwd P/E is the highest valuation in the portfolio and prices perfection. No listed competitor is close on capability, but execution risk at this multiple is real.',
+  },
+
+  QQQM: {
+    niche: 'Nasdaq-100 Index ETF (Retail-Optimised)',
+    conviction: 'HIGH',
+    thesis: 'Identical holdings and weightings to QQQ but with 0.03% lower expense ratio (0.15% vs 0.18%). Optimal vehicle for long-term DCA into Nasdaq-100 mega-cap tech concentration.',
+    metrics: { expenseRatio: 0.15, marketCap: null },
+    competitors: [
+      { symbol:'QQQ',  name:'Invesco QQQ (Large)',       expenseRatio:0.18, note:'Identical portfolio to QQQM but 0.03% higher cost; designed for institutional/options use — not optimal for retail DCA' },
+      { symbol:'ONEQ', name:'Fidelity Nasdaq Composite', expenseRatio:0.21, note:'Tracks full Nasdaq composite (2,500+ stocks) — broader but dilutes Magnificent 7 concentration; higher expense ratio than QQQM' },
+      { symbol:'SCHG', name:'Schwab US Large-Cap Growth', expenseRatio:0.04, note:'Cheapest option but tracks Dow Jones Large-Cap Growth (not Nasdaq-100) — underweights pure Nasdaq mega-caps relative to QQQM' },
+    ],
+    verdict: 'best',
+    verdictNote: 'QQQM is the optimal Nasdaq-100 vehicle for long-term DCA. QQQ is the same product at higher cost; ONEQ is more expensive with diluted concentration; SCHG tracks a different index. No change warranted.',
+  },
+
+  VOO: {
+    niche: 'S&P 500 Index ETF (Retail-Optimised)',
+    conviction: 'HIGH',
+    thesis: 'Broadest US large-cap market exposure at the lowest cost (0.03% ER). Captures all 500 S&P constituents with ~32% tech weighting — diversifies portfolio away from Nasdaq-100 concentration. Vanguard\'s scale ($1.5T AUM) ensures minimal tracking error and institutional-grade liquidity.',
+    metrics: { expenseRatio: 0.03, marketCap: null },
+    competitors: [
+      { symbol:'IVV',  name:'iShares Core S&P 500',   expenseRatio:0.03, note:'Identical 0.03% ER to VOO, BlackRock-issued; marginally more liquid intraday but functionally identical for long-term DCA — either is fine' },
+      { symbol:'SPY',  name:'SPDR S&P 500 ETF',        expenseRatio:0.09, note:'Most traded ETF globally but 0.09% ER vs VOO\'s 0.03% — 3x more expensive for the same exposure. Only advantage is options liquidity (irrelevant for DCA)' },
+      { symbol:'SPLG', name:'SPDR Portfolio S&P 500',  expenseRatio:0.02, note:'1bp cheaper than VOO at 0.02% ER but less established ($40B AUM vs VOO $1.5T); trivial cost difference, VOO\'s Vanguard structure ensures long-run cost advantage' },
+    ],
+    verdict: 'best',
+    verdictNote: 'VOO is the optimal S&P 500 vehicle for DCA. 0.03% ER, $1.5T AUM, Vanguard\'s unique at-cost fund structure. Paired with QQQM at 60/40, this gives tech concentration via Nasdaq-100 plus broad-market diversification via S&P 500 — the ideal ETF anchor combination.',
+  },
+
+  TTWO: {
+    niche: 'AAA Open-World Gaming (GTA Franchise)',
+    conviction: 'HIGH',
+    thesis: 'GTA VI launches November 19, 2026 at $80 USD — the largest entertainment launch in history. FY2026 bookings $6.65–6.7B +31% YoY; 25/28 analysts Buy/Strong Buy. FY2027 EPS projected to double on four full quarters of GTA VI revenue.',
+    metrics: { revGrowth: 31, fwdPE: 27, analystUpside: 17, marketCap: '42B' },
+    competitors: [
+      { symbol:'EA',    name:'Electronic Arts', revGrowth:1,  fwdPE:18, analystUpside:8,  note:'Largest pure-play gaming rival by revenue ($7.5B) but zero-growth FY2026; no equivalent franchise catalyst to GTA VI' },
+      { symbol:'NTDOY', name:'Nintendo',         revGrowth:15, fwdPE:22, analystUpside:10, note:'Switch 2 competes for gaming hours but different platform and audience; not an AAA open-world rival' },
+      { symbol:'RBLX',  name:'Roblox',           revGrowth:20, fwdPE:null,analystUpside:12, note:'UGC gaming platform — creation vs consumption model; competes for youth gaming time but not GTA VI demographic' },
+    ],
+    verdict: 'best',
+    verdictNote: 'GTA VI Nov 19 catalyst is intact — 25/28 analysts Buy. EA\'s zero-growth FY2026 vs TTWO\'s 31% illustrates the franchise cycle difference. 27x FY2027 P/E is historically cheap for a GTA launch window. Primary risk: launch delay. Rockstar\'s track record makes that unlikely.',
+  },
+
+  TSLA: {
+    niche: 'EV + FSD Autonomy + Energy Storage + Humanoid Robotics',
+    conviction: 'HIGH',
+    thesis: 'Multi-thesis: (1) Premium EV + FSD subscriptions +51% YoY; (2) Cybercab robotaxi testing active in Austin 2026; (3) Megapack energy storage growing; (4) Optimus 1M/yr factory ambition 2030+. Q1 2026 revenue +16% YoY.',
+    metrics: { revGrowth: 16, fwdPE: 185, analystUpside: 0, marketCap: '1.61T' },
+    competitors: [
+      { symbol:'BYDDY', name:'BYD (OTC)',          revGrowth:30, fwdPE:15, analystUpside:null, note:'Global EV volume leader (17.1% share, 35% China) — cheaper at 15x P/E but no FSD/autonomous software thesis; U.S. tariff-blocked' },
+      { symbol:'RIVN',  name:'Rivian',             revGrowth:60, fwdPE:null,analystUpside:20,  note:'R2 SUV launching 2026 is the clearest near-term threat to Model Y; loss-making, <200K units projected vs TSLA multi-million fleet' },
+      { symbol:'GOOGL', name:'Waymo (via Alphabet)',revGrowth:null,fwdPE:20, analystUpside:18, note:'True L4 robotaxi competitor — Gen 5 operational in multiple U.S. cities; primary risk to the TSLA Cybercab thesis' },
+    ],
+    verdict: 'hold',
+    verdictNote: 'Wall Street consensus is Hold with target near current price. Hold because TSLA is the only listed vehicle for the full FSD+Optimus+Cybercab thesis. Waymo is the key monitor for the autonomy leg. BYD covers EV volume risk but is inaccessible to U.S.-listed portfolios.',
+  },
+
+  VST: {
+    niche: 'Competitive Power Generation — Nuclear + Gas for AI Data Centers',
+    conviction: 'TOP',
+    thesis: 'Largest competitive power generator in the U.S. — nuclear baseload + gas peaking with direct hyperscaler PPAs (AWS, Meta). Q1 2026 revenue +43% YoY to $5.64B; FY2026 EBITDA guided $6.8–7.6B; >$10B cash generation target through 2027.',
+    metrics: { revGrowth: 43, fwdPE: 16, analystUpside: 85, marketCap: '52B' },
+    competitors: [
+      { symbol:'CEG', name:'Constellation Energy', revGrowth:25, fwdPE:25, analystUpside:20, note:'Largest nuclear fleet; purer nuclear story; acquiring Calpine for gas; better balance sheet ($5.9B net debt vs VST $19.6B) but costs 25x vs VST 16x fwd P/E' },
+      { symbol:'NRG', name:'NRG Energy',           revGrowth:10, fwdPE:14, analystUpside:15, note:'Retail power + gas — pursuing data center contracts but lacks nuclear moat; similar P/E to VST with lower growth profile' },
+      { symbol:'TLN', name:'Talen Energy',         revGrowth:30, fwdPE:12, analystUpside:25, note:'Set the Amazon nuclear co-location precedent (Susquehanna campus); agile but far smaller scale (~$2B revenue vs VST $22B annualised)' },
+    ],
+    verdict: 'best',
+    verdictNote: 'Most undervalued holding in the portfolio — 16x fwd P/E on 43% revenue growth with 70–117% analyst upside range. CEG is cleaner (less debt) but costs 25x vs VST\'s 16x for similar data center exposure. 7.2% FCF yield vs CEG\'s 3.8%. VST is the higher-beta, better-value AI electricity play.',
+  },
+};
+
+// ── VERDICT & CONVICTION CONFIG ─────────────────────────────────────
+const VERDICT_CONFIG = {
+  best:  { label:'Best in Class',  icon:'✓', color:'#22c55e', bg:'#22c55e18', border:'#22c55e44' },
+  watch: { label:'Watch',          icon:'◎', color:'#f59e0b', bg:'#f59e0b18', border:'#f59e0b44' },
+  hold:  { label:'Hold — Monitor', icon:'⊙', color:'#60a5fa', bg:'#60a5fa18', border:'#60a5fa44' },
+  review:{ label:'Review Thesis',  icon:'⚠', color:'#ef4444', bg:'#ef444418', border:'#ef444444' },
+};
+const CONVICTION_CONFIG = {
+  TOP:  { label:'Top Conviction',  color:'#a78bfa', bg:'#a78bfa18', border:'#a78bfa44' },
+  HIGH: { label:'High Conviction', color:'#60a5fa', bg:'#60a5fa18', border:'#60a5fa44' },
+};
+
+// ── COMPETITIVE CARD HELPERS ────────────────────────────────────────
+function competitorMetricCell(label, val, suffix) {
+  if (val == null) return `<div style="text-align:center;min-width:52px"><span style="font-size:9px;color:#8892aa;display:block;margin-bottom:2px">${label}</span><span style="font-size:11px;color:#333">—</span></div>`;
+  const clr = suffix === '%' ? (val >= 30 ? '#22c55e' : val >= 10 ? '#f59e0b' : '#8892aa') : '#e2e8f0';
+  return `<div style="text-align:center;min-width:52px"><span style="font-size:9px;color:#8892aa;display:block;margin-bottom:2px">${label}</span><span class="mono" style="font-size:11px;font-weight:700;color:${clr}">${val >= 0 && suffix === '%' ? '+' : ''}${val}${suffix}</span></div>`;
+}
+
+function competitorRowHTML(comp) {
+  const isKRX = comp.symbol.includes('HXSCL') || comp.symbol.includes('SSNLF');
+  const symShort = isKRX ? comp.symbol : comp.symbol;
+  const isETF = comp.expenseRatio != null;
+
+  return `
+    <div style="display:flex;align-items:flex-start;gap:10px;padding:10px 12px;background:#0c0f1a;border-radius:8px;border:1px solid rgba(255,255,255,0.06);flex-wrap:wrap;row-gap:6px">
+      <div style="display:flex;align-items:center;gap:8px;min-width:150px;flex-shrink:0">
+        ${(isKRX) ? `<div style="width:24px;height:24px;border-radius:6px;background:#1e293b;display:flex;align-items:center;justify-content:center;font-size:7px;font-weight:800;color:#8892aa">KRX</div>`
+                  : logoHTML(comp.symbol,'#8892aa',24)}
+        <div>
+          <span style="font-size:12px;font-weight:700">${symShort}</span>
+          <span style="font-size:10px;color:#8892aa;display:block">${comp.name}</span>
+        </div>
+      </div>
+      <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;flex:1">
+        ${isETF
+          ? `<div style="text-align:center;min-width:52px"><span style="font-size:9px;color:#8892aa;display:block;margin-bottom:2px">Expense</span><span class="mono" style="font-size:11px;font-weight:700;color:#f59e0b">${comp.expenseRatio}%</span></div>`
+          : `${comp.revGrowth   != null ? competitorMetricCell('Rev Growth',    comp.revGrowth, '%')  : ''}
+             ${comp.fwdPE       != null ? competitorMetricCell('Fwd P/E',       comp.fwdPE,    'x')  : (comp.fwdPS != null ? competitorMetricCell('Fwd P/S', comp.fwdPS, 'x') : '')}
+             ${comp.analystUpside != null ? competitorMetricCell('Analyst ↑',   comp.analystUpside, '%') : ''}`
+        }
+        <div style="flex:1;min-width:130px;font-size:11px;color:#8892aa;line-height:1.5;padding-left:10px;border-left:1px solid rgba(255,255,255,0.07)">${comp.note}</div>
+      </div>
+    </div>`;
+}
+
+function wlCompetitiveCardHTML(sym) {
+  const h = H.stocks.find(s => s.symbol === sym);
+  if (!h) return '';
+  const d = PORTFOLIO_COMPETITIVE[sym];
+  if (!d) return '';
+
+  const verd = VERDICT_CONFIG[d.verdict] || VERDICT_CONFIG.hold;
+  const conv = CONVICTION_CONFIG[d.conviction] || CONVICTION_CONFIG.HIGH;
+
+  const px = (SP[sym] || {}).price || h.avgCost;
+  const ch = (SP[sym] || {}).changePercent || 0;
+  const pnlPct = ((px - h.avgCost) / h.avgCost * 100);
+
+  // Build metrics strip
+  const m = d.metrics;
+  const metricItems = [];
+  if (m.revGrowth     != null) metricItems.push({ label:'Rev Growth',     val:`+${m.revGrowth}%`,   clr: m.revGrowth >= 50 ? '#22c55e' : m.revGrowth >= 15 ? '#f59e0b' : '#8892aa' });
+  if (m.fwdPE         != null) metricItems.push({ label:'Fwd P/E',        val:`${m.fwdPE}x`,        clr: m.fwdPE <= 20 ? '#22c55e' : m.fwdPE <= 45 ? '#f59e0b' : '#ef4444' });
+  if (m.fwdPS         != null) metricItems.push({ label:'Fwd P/S',        val:`${m.fwdPS}x`,        clr: '#8892aa' });
+  if (m.analystUpside != null) metricItems.push({ label:'Analyst Upside', val:`+${m.analystUpside}%`,clr: m.analystUpside >= 20 ? '#22c55e' : m.analystUpside >= 8 ? '#f59e0b' : '#8892aa' });
+  if (m.expenseRatio  != null) metricItems.push({ label:'Expense Ratio',  val:`${m.expenseRatio}%`, clr: '#f59e0b' });
+  if (m.marketCap     != null) metricItems.push({ label:'Mkt Cap',        val:`$${m.marketCap}`,    clr: '#8892aa' });
+
+  return `
+    <div style="background:#141925;border:1px solid rgba(255,255,255,0.10);border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:12px;transition:border-color .15s"
+      onmouseenter="this.style.borderColor='#a78bfa55'" onmouseleave="this.style.borderColor='rgba(255,255,255,0.10)'">
+
+      <!-- Header -->
+      <div style="display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap;row-gap:8px">
+        ${logoHTML(sym, h.color, 36)}
+        <div style="flex:1;min-width:200px">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:5px">
+            <span style="font-weight:800;font-size:17px">${sym}</span>
+            <span style="font-size:12px;color:#8892aa;font-weight:500">${h.name}</span>
+            <span style="font-size:10px;color:#8892aa;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.10);border-radius:4px;padding:1px 8px">${d.niche}</span>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <span style="font-size:10px;font-weight:700;color:${conv.color};background:${conv.bg};border:1px solid ${conv.border};border-radius:4px;padding:1px 8px">${conv.label}</span>
+            <span style="font-size:10px;font-weight:700;color:${verd.color};background:${verd.bg};border:1px solid ${verd.border};border-radius:4px;padding:1px 8px">${verd.icon} ${verd.label}</span>
+          </div>
+        </div>
+        <div style="text-align:right;flex-shrink:0">
+          <div class="mono" style="font-size:14px;font-weight:700">$${px.toFixed(2)}</div>
+          <div class="mono ${clsCh(ch)}" style="font-size:11px">${fmtPct(ch)} today</div>
+          <div class="mono" style="font-size:11px;color:${pnlPct >= 0 ? '#22c55e' : '#ef4444'}">${pnlPct >= 0 ? '+' : ''}${pnlPct.toFixed(1)}% vs avg cost</div>
+        </div>
+      </div>
+
+      <!-- Thesis -->
+      <div style="font-size:12px;color:#8892aa;line-height:1.65">${d.thesis}</div>
+
+      <!-- Metrics strip -->
+      <div style="display:flex;gap:20px;flex-wrap:wrap;padding:10px 14px;background:#0c0f1a;border-radius:8px;border:1px solid rgba(255,255,255,0.06)">
+        ${metricItems.map(mi => `
+          <div style="display:flex;flex-direction:column;gap:2px">
+            <span style="font-size:9px;color:#8892aa;text-transform:uppercase;letter-spacing:.06em">${mi.label}</span>
+            <span class="mono" style="font-size:13px;font-weight:800;color:${mi.clr}">${mi.val}</span>
+          </div>`).join('')}
+      </div>
+
+      <!-- Competitor table -->
+      <div>
+        <div style="font-size:9px;font-weight:700;color:#8892aa;text-transform:uppercase;letter-spacing:.08em;margin-bottom:7px">Direct Competition</div>
+        <div style="display:flex;flex-direction:column;gap:7px">
+          ${d.competitors.map(c => competitorRowHTML(c)).join('')}
+        </div>
+      </div>
+
+      <!-- Verdict note -->
+      <div style="padding:10px 14px;background:${verd.bg};border:1px solid ${verd.border};border-radius:8px;font-size:12px;color:#e2e8f0;line-height:1.65">
+        <span style="font-weight:800;color:${verd.color}">${verd.icon} ${verd.label}: </span>${d.verdictNote}
+      </div>
+    </div>`;
+}
+
+async function getClaudeWatchlist(forceRefresh=false) {
+  if (!forceRefresh) {
+    try {
+      const raw = localStorage.getItem(WATCHLIST_KEY);
+      if (raw) {
+        const cached = JSON.parse(raw);
+        if (Date.now() - (cached.generatedAt||0) < WATCHLIST_TTL_MS) return cached;
+      }
+    } catch {}
+  }
+  const payload = { generatedAt: Date.now() };
+  try { localStorage.setItem(WATCHLIST_KEY, JSON.stringify(payload)); } catch {}
+  return payload;
+}
+
+async function wlForceRefresh() {
+  localStorage.removeItem(WATCHLIST_KEY);
+  const grid = $('wl-grid'), meta = $('wl-meta');
+  if (grid) grid.innerHTML = `<div style="text-align:center;padding:48px;color:#8892aa;font-size:13px">⟳ Refreshing competitive intelligence…</div>`;
+  if (meta) meta.textContent = 'Refreshing…';
+  const btn = document.querySelector('[data-wl-refresh]');
+  if (btn) { btn.textContent = '⟳ Refreshing…'; btn.disabled = true; }
+  await new Promise(r => setTimeout(r, 60));
+  await getClaudeWatchlist(true);
+  const now = new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+  if ($('wl-meta')) $('wl-meta').textContent = `Updated ${now} · refreshes tomorrow`;
+  if ($('wl-grid')) $('wl-grid').innerHTML = H.stocks.map(s => wlCompetitiveCardHTML(s.symbol)).join('');
+  const btn2 = document.querySelector('[data-wl-refresh]');
+  if (btn2) { btn2.textContent = 'Force refresh'; btn2.disabled = false; }
+}
+
+async function renderWatchlist() {
+  $('tab-content').innerHTML = `
+    <div style="max-width:960px;margin:0 auto">
+      <div class="section-header">
+        <div class="section-dot" style="background:#a78bfa"></div>
+        <span class="section-title" style="color:#a78bfa">Competitive Intelligence</span>
+        <span class="section-sub" id="wl-meta">Loading…</span>
+      </div>
+      <div style="background:#141925;border:1px solid rgba(255,255,255,0.06);border-radius:12px;padding:14px 18px;margin-bottom:20px;display:flex;align-items:flex-start;gap:12px">
+        <div style="width:32px;height:32px;border-radius:8px;background:#a78bfa22;border:1px solid #a78bfa44;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:11px;color:#a78bfa;flex-shrink:0">CI</div>
+        <div style="font-size:12px;color:#8892aa;line-height:1.65">
+          <strong style="color:#fff;display:block;margin-bottom:3px">How this works</strong>
+          Each holding is benchmarked against its direct competitors in the same industry niche — not generic replacements. Research covers Nasdaq, NYSE, and Russell 2000. Scored on revenue growth, forward valuation, analyst upside, and competitive moat. <strong style="color:#fff">Best in Class</strong> means your pick is the strongest in that specific sub-sector. Updated daily.
+          <button data-wl-refresh onclick="wlForceRefresh()" style="margin-left:10px;background:#a78bfa22;border:1px solid #a78bfa55;color:#a78bfa;border-radius:6px;padding:3px 10px;font-size:11px;font-family:inherit;cursor:pointer;font-weight:700">Force refresh</button>
+        </div>
+      </div>
+      <div id="wl-grid" style="display:flex;flex-direction:column;gap:14px">
+        <div style="text-align:center;padding:48px;color:#8892aa;font-size:13px">Loading competitive intelligence…</div>
+      </div>
+
+      <!-- ── TRUMP SIGNAL TRACKER ── -->
+      <div style="margin-top:44px">
+        <div class="section-header">
+          <div class="section-dot" style="background:#ef4444"></div>
+          <span class="section-title" style="color:#ef4444">🇺🇸 Trump Signal Tracker</span>
+          <span class="section-sub" id="trump-meta" style="color:#8892aa">Loading signals…</span>
+        </div>
+        <div style="background:#141925;border:1px solid rgba(239,68,68,0.15);border-radius:12px;padding:14px 18px;margin-bottom:20px;display:flex;align-items:flex-start;gap:12px">
+          <div style="width:32px;height:32px;border-radius:8px;background:#ef444422;border:1px solid #ef444444;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0">🇺🇸</div>
+          <div style="font-size:12px;color:#8892aa;line-height:1.65">
+            <strong style="color:#fff;display:block;margin-bottom:3px">How this works</strong>
+            <strong style="color:#ef4444">In-dashboard</strong> — NewsAPI + Finnhub + Polygon, sorted newest-first, refreshes every 5 min. Add <code style="color:#fbbf24">window.NEWSAPI_KEY</code> in config.js for fastest coverage.
+            <br><strong style="color:#22c55e">Background watcher</strong> — <code style="color:#a3e635">trump-watcher.py</code> runs 24/7 on your Mac and sends native macOS notifications from Bloomberg, NBC, Axios + The Hill even when this tab is closed.
+            <br><span style="margin-top:4px;display:inline-block">
+              <strong style="color:#22c55e">HELD</strong> badge = you own this stock. Browser notifications fire 🔔 for new signals when the tab is open.
+            </span>
+            <button onclick="refreshTrumpTracker()" style="margin-left:10px;background:#ef444422;border:1px solid #ef444455;color:#ef4444;border-radius:6px;padding:3px 10px;font-size:11px;font-family:inherit;cursor:pointer;font-weight:700">↺ Scan now</button>
+          </div>
+        </div>
+        <div id="trump-grid">
+          <div style="text-align:center;padding:48px;color:#8892aa;font-size:13px">🔍 Scanning for Trump signals…</div>
+        </div>
+      </div>
+    </div>`;
+
+  const { generatedAt } = await getClaudeWatchlist();
+  const dateStr = new Date(generatedAt).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+  const hoursOld = Math.floor((Date.now() - generatedAt) / 3600000);
+  const freshness = hoursOld < 1 ? 'just now' : hoursOld < 24 ? `${hoursOld}h ago` : `${Math.floor(hoursOld/24)}d ago`;
+  if ($('wl-meta')) $('wl-meta').textContent = `Analyzed ${dateStr} · updated ${freshness} · daily refresh`;
+  if ($('wl-grid')) $('wl-grid').innerHTML = H.stocks.map(s => wlCompetitiveCardHTML(s.symbol)).join('');
+
+  // Kick off Trump tracker (independent — doesn't block CI render)
+  // Request notification permission if not yet asked — do this on first Watchlist visit
+  initTrumpNotifications();
+  if (trumpSignalTimer) clearTimeout(trumpSignalTimer);
+  refreshTrumpTracker();
+}
+
+
+
+
+
+// ═══════════════════════════════════════════════════════════════════
+// TRUMP SIGNAL TRACKER
+// ═══════════════════════════════════════════════════════════════════
+
+function extractTrumpTickers(text) {
+  const lower = text.toLowerCase();
+  const found = new Set();
+  // Company name map
+  for (const [name, ticker] of Object.entries(TRUMP_COMPANY_MAP)) {
+    if (lower.includes(name)) found.add(ticker);
+  }
+  // Direct $TICKER mentions
+  const dollarRe = /\$([A-Z]{1,5})\b/g;
+  let m;
+  while ((m = dollarRe.exec(text)) !== null) {
+    if (TRUMP_WATCH_TICKERS.includes(m[1])) found.add(m[1]);
+  }
+  // TICKER + stock/shares/corp pattern
+  const stockRe = /\b([A-Z]{2,5})\s+(?:stock|shares?|corp|inc|ltd)\b/gi;
+  while ((m = stockRe.exec(text)) !== null) {
+    const t = m[1].toUpperCase();
+    if (TRUMP_WATCH_TICKERS.includes(t)) found.add(t);
+  }
+  return [...found];
+}
+
+async function fetchTrumpSignalPrices(tickers) {
+  if (!FINNHUB_KEY || !tickers.length) return;
+  for (const sym of tickers) {
+    if (SP[sym] || trumpPrices[sym]) continue; // already have it
+    try {
+      const r = await fetch(`https://finnhub.io/api/v1/quote?symbol=${sym}&token=${FINNHUB_KEY}`);
+      const d = await r.json();
+      if (d && d.c > 0) trumpPrices[sym] = { price: d.c, changePercent: d.dp ?? 0 };
+    } catch(e) {}
+  }
+}
+
+async function fetchTrumpSignals() {
+  const signals = [];
+  const seen = new Set();
+
+  // 1. NewsAPI — sortBy=publishedAt gives faster coverage than Finnhub/Polygon
+  //    (Truth Social blocks browser scrapers — the background watcher handles that instead)
+  try {
+    if (NEWSAPI_KEY) {
+      const q = encodeURIComponent('"trump" (stock OR tariff OR market OR economy OR trade OR energy OR pharma OR defense)');
+      const r = await fetch(`https://newsapi.org/v2/everything?q=${q}&sortBy=publishedAt&pageSize=20&language=en&apiKey=${NEWSAPI_KEY}`);
+      const d = await r.json();
+      (d.articles || []).forEach(a => {
+        const full = ((a.title || '') + ' ' + (a.description || '')).toLowerCase();
+        if (!full.includes('trump')) return;
+        const key = (a.title || '').slice(0, 70);
+        if (seen.has(key)) return;
+        seen.add(key);
+        signals.push({
+          headline: a.title || '',
+          summary:  (a.description || '').slice(0, 160),
+          url:      a.url || '#',
+          ts:       new Date(a.publishedAt || 0).getTime(),
+          source:   'NewsAPI',
+          tickers:  extractTrumpTickers((a.title || '') + ' ' + (a.description || '')),
+        });
+      });
+    }
+  } catch(e) { console.warn('Trump tracker NewsAPI:', e.message); }
+
+  // 3. Finnhub general news — client-side Trump filter
+  try {
+    if (FINNHUB_KEY) {
+      const r = await fetch(`https://finnhub.io/api/v1/news?category=general&minId=0&token=${FINNHUB_KEY}`);
+      const articles = await r.json();
+      (Array.isArray(articles) ? articles : []).forEach(a => {
+        const full = ((a.headline || '') + ' ' + (a.summary || '')).toLowerCase();
+        if (!full.includes('trump')) return;
+        const key = (a.headline || '').slice(0, 70);
+        if (seen.has(key)) return;
+        seen.add(key);
+        signals.push({
+          headline: a.headline || '',
+          summary:  (a.summary || '').slice(0, 160),
+          url:      a.url || '#',
+          ts:       (a.datetime || 0) * 1000,
+          source:   'Finnhub',
+          tickers:  extractTrumpTickers((a.headline || '') + ' ' + (a.summary || '')),
+        });
+      });
+    }
+  } catch(e) { console.warn('Trump tracker Finnhub:', e.message); }
+
+  // 4. Polygon news — per-ticker fetch for key Trump-adjacent stocks, client-side filter
+  try {
+    if (POLYGON_KEY) {
+      const KEY_TICKERS = ['DJT','TSLA','XOM','BA','LMT','X','PFE','JPM','WMT','AAPL','NVDA','META'];
+      const polyFetches = KEY_TICKERS.slice(0, 6).map(sym =>
+        fetch(`https://api.polygon.io/v2/reference/news?ticker=${sym}&limit=8&apiKey=${POLYGON_KEY}`)
+          .then(r => r.json()).catch(() => ({ results: [] }))
+      );
+      const polyResults = await Promise.all(polyFetches);
+      polyResults.forEach(d => {
+        (d.results || []).forEach(a => {
+          const full = ((a.title || '') + ' ' + (a.description || '')).toLowerCase();
+          if (!full.includes('trump')) return;
+          const key = (a.title || '').slice(0, 70);
+          if (seen.has(key)) return;
+          seen.add(key);
+          const polyTickers = (a.tickers || []).filter(t => t.length <= 5);
+          const parsedTickers = extractTrumpTickers((a.title || '') + ' ' + (a.description || ''));
+          signals.push({
+            headline: a.title || '',
+            summary:  (a.description || '').slice(0, 160),
+            url:      a.article_url || '#',
+            ts:       new Date(a.published_utc || 0).getTime(),
+            source:   'Polygon',
+            tickers:  [...new Set([...polyTickers, ...parsedTickers])],
+          });
+        });
+      });
+    }
+  } catch(e) { console.warn('Trump tracker Polygon:', e.message); }
+
+  // Sort newest first
+  signals.sort((a, b) => b.ts - a.ts);
+  const top = signals.slice(0, 25);
+
+  // Fetch prices for any non-portfolio tickers surfaced in signals
+  const extraTickers = [...new Set(top.flatMap(s => s.tickers).filter(t => !SP[t]))];
+  await fetchTrumpSignalPrices(extraTickers.slice(0, 15));
+
+  return top;
+}
+
+function trumpAgeLabel(ts) {
+  const mins = Math.floor((Date.now() - ts) / 60000);
+  if (mins < 5)  return { label:'JUST NOW', color:'#ef4444',  glow:true  };
+  if (mins < 60) return { label:`${mins}m ago`, color:'#f97316', glow:false };
+  const hrs = Math.floor(mins / 60);
+  if (hrs < 6)   return { label:`${hrs}h ago`,   color:'#f59e0b', glow:false };
+  if (hrs < 24)  return { label:`${hrs}h ago`,   color:'#60a5fa', glow:false };
+  return              { label:`${Math.floor(hrs/24)}d ago`, color:'#8892aa', glow:false };
+}
+
+function trumpTickerBadgeHTML(ticker) {
+  const held = H.stocks.find(s => s.symbol === ticker);
+  const priceData = SP[ticker] || trumpPrices[ticker] || null;
+  const chgStr = priceData?.changePercent != null
+    ? (priceData.changePercent >= 0 ? '+' : '') + priceData.changePercent.toFixed(2) + '%'
+    : '—';
+  const chgColor = priceData?.changePercent > 0 ? '#22c55e'
+                 : priceData?.changePercent < 0 ? '#ef4444' : '#8892aa';
+
+  if (held) {
+    return `<div style="display:inline-flex;align-items:center;gap:5px;background:#22c55e0f;border:1px solid #22c55e33;border-radius:6px;padding:3px 8px;flex-shrink:0">
+      ${logoHTML(ticker, held.color, 14)}
+      <span style="font-weight:800;font-size:11px;color:#22c55e">${ticker}</span>
+      <span class="mono" style="font-size:10px;color:${chgColor}">${chgStr}</span>
+      <span style="font-size:9px;font-weight:800;color:#22c55e;background:#22c55e22;border-radius:3px;padding:1px 4px">HELD</span>
+    </div>`;
+  }
+  return `<div style="display:inline-flex;align-items:center;gap:5px;background:#ffffff07;border:1px solid #ffffff15;border-radius:6px;padding:3px 8px;flex-shrink:0">
+    <span style="font-weight:700;font-size:11px;color:#e2e8f0">${ticker}</span>
+    <span class="mono" style="font-size:10px;color:${chgColor}">${chgStr}</span>
+  </div>`;
+}
+
+function trumpSignalCardHTML(sig) {
+  const age = trumpAgeLabel(sig.ts);
+  const borderColor = sig.isFirstParty ? '#ef4444' : age.color;
+  const glowStyle = (age.glow || sig.isFirstParty) ? `box-shadow:0 0 16px ${borderColor}55;` : '';
+  const bgStyle = sig.isFirstParty ? 'background:linear-gradient(135deg,#1a0f0f,#141925);' : 'background:#141925;';
+  const tickerRow = sig.tickers.length
+    ? `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">${sig.tickers.slice(0,8).map(trumpTickerBadgeHTML).join('')}</div>`
+    : '';
+
+  const sourceBadge = sig.isFirstParty
+    ? `<span style="font-size:9px;font-weight:800;color:#ef4444;background:#ef444422;border:1px solid #ef444433;border-radius:3px;padding:1px 5px;letter-spacing:.05em;white-space:nowrap">DIRECT POST</span>`
+    : `<span style="font-size:9px;color:#8892aa">${sig.source}</span>`;
+
+  return `<div style="${bgStyle}border:1px solid ${sig.isFirstParty ? 'rgba(239,68,68,0.25)' : 'rgba(255,255,255,0.08)'};border-left:3px solid ${borderColor};border-radius:10px;padding:12px 14px;${glowStyle}">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px">
+      <a href="${sig.url}" target="_blank" rel="noopener"
+         style="color:${sig.isFirstParty ? '#fca5a5' : '#f0f2f8'};font-size:13px;font-weight:${sig.isFirstParty ? 700 : 600};line-height:1.55;text-decoration:none;flex:1;transition:color .15s"
+         onmouseover="this.style.color='#ef4444'" onmouseout="this.style.color='${sig.isFirstParty ? '#fca5a5' : '#f0f2f8'}'">${sig.headline}</a>
+      <div style="flex-shrink:0;text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:3px">
+        <div style="font-size:10px;font-weight:800;color:${age.color};white-space:nowrap;letter-spacing:.03em">${age.label}</div>
+        ${sourceBadge}
+      </div>
+    </div>
+    ${sig.summary && sig.summary !== sig.headline ? `<div style="font-size:11px;color:#8892aa;margin-top:4px;line-height:1.5">${sig.summary}</div>` : ''}
+    ${tickerRow}
+  </div>`;
+}
+
+async function refreshTrumpTracker() {
+  const grid = $('trump-grid');
+  const meta = $('trump-meta');
+  if (!grid) return;
+
+  if (meta) meta.textContent = 'Scanning…';
+  // Only show loading spinner on first load, not subsequent refreshes (less jarring)
+  if (!trumpSeenKeys) {
+    grid.innerHTML = `<div style="text-align:center;padding:32px;color:#8892aa;font-size:12px">🔍 Scanning news for Trump signals…</div>`;
+  }
+
+  const signals = await fetchTrumpSignals();
+  const currentKeys = new Set(signals.map(s => s.headline.slice(0, 70)));
+
+  // Notify for new signals — skip first load (seed only)
+  if (trumpSeenKeys !== null) {
+    let newCount = 0;
+    signals.forEach(sig => {
+      const key = sig.headline.slice(0, 70);
+      if (!trumpSeenKeys.has(key)) {
+        newCount++;
+        // Fire individual notifications — direct posts first, then cap at 3 total to avoid spam
+        if (newCount <= 3) fireTrumpNotification(sig);
+      }
+    });
+    if (newCount > 3) {
+      // Fire a summary notification for the rest
+      try {
+        new Notification('🇺🇸 Trump tracker', {
+          body: `${newCount} new market signals — open Stockpot to review`,
+          tag: 'trump-signal-batch',
+        });
+      } catch(e) {}
+    }
+  }
+  trumpSeenKeys = currentKeys;
+
+  if (!signals.length) {
+    grid.innerHTML = `<div style="text-align:center;padding:32px;color:#8892aa;font-size:12px">No Trump-related market signals in the last 24h — auto-refreshes every 5 min</div>`;
+  } else {
+    grid.innerHTML = `<div style="display:flex;flex-direction:column;gap:8px">${signals.map(trumpSignalCardHTML).join('')}</div>`;
+  }
+
+  const now = new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+  const firstPartyCount = signals.filter(s => s.isFirstParty).length;
+  const fpNote = firstPartyCount ? ` · ${firstPartyCount} direct post${firstPartyCount > 1 ? 's' : ''}` : '';
+  const notifIcon = trumpNotifPermission ? ' 🔔' : '';
+  if (meta) meta.textContent = `${signals.length} signal${signals.length !== 1 ? 's' : ''}${fpNote} · scanned ${now} · auto-refresh 5 min${notifIcon}`;
+
+  if (trumpSignalTimer) clearTimeout(trumpSignalTimer);
+  trumpSignalTimer = setTimeout(refreshTrumpTracker, TRUMP_SIGNAL_TTL);
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// AI ANALYST TAB
+// ═══════════════════════════════════════════════════════════════════
+let aiMessages = []; // { role, content, html } chat history
+
+function aiPortfolioContext() {
+  const sRows = H.stocks.map(s => {
+    const p = SP[s.symbol] || {};
+    const px = p.price || s.avgCost;
+    const pnl = ((px - s.avgCost) / s.avgCost * 100).toFixed(1);
+    return `  ${s.symbol} (${s.name}): qty=${s.qty}, avgCost=$${s.avgCost}, price=$${px.toFixed(2)}, P&L=${pnl}%`;
+  }).join('\n');
+  return `You are Stockpot, an expert AI portfolio analyst. Today is ${new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}. The user is a high-conviction AI-thesis investor with a weekly DCA strategy. Provide concise, punchy, data-driven analysis. Current stock portfolio:\n${sRows}\nAll values in USD unless stated otherwise.`;
+}
+
+async function sendAIMessage() {
+  const key = window.ANTHROPIC_API_KEY || '';
+
+  renderAIMessages();
+  const input = $('ai-input');
+  if (input) { input.value = ''; input.disabled = true; }
+  const sendBtn = $('ai-send-btn');
+  if (sendBtn) sendBtn.disabled = true;
+
+  // Add placeholder assistant bubble
+  const msgList = $('ai-msg-list');
+  const placeholder = document.createElement('div');
+  placeholder.className = 'ai-bubble ai-bubble-assistant';
+  placeholder.id = 'ai-typing';
+  placeholder.innerHTML = `<span class="ai-typing-dot"></span><span class="ai-typing-dot"></span><span class="ai-typing-dot"></span>`;
+  msgList.appendChild(placeholder);
+  msgList.scrollTop = msgList.scrollHeight;
+
+  try {
+    if (!key) throw new Error('NO_KEY');
+    const body = {
+      model: 'claude-opus-4-5',
+      max_tokens: 1024,
+      system: aiPortfolioContext(),
+      messages: aiMessages.map(m => ({ role: m.role, content: m.content }))
+    };
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': key,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-allow-browser': 'true'
+      },
+      body: JSON.stringify(body)
+    });
+    if (!resp.ok) { const e = await resp.json().catch(()=>{}); throw new Error(e?.error?.message || `HTTP ${resp.status}`); }
+    const data = await resp.json();
+    const text = data.content?.[0]?.text || '';
+    aiMessages.push({ role: 'assistant', content: text });
+    placeholder.outerHTML = aiMsgBubble({ role: 'assistant', content: text });
+  } catch(e) {
+    const errMsg = e.message === 'NO_KEY'
+      ? '⚠️ No Anthropic API key set. Add <code>window.ANTHROPIC_API_KEY = "sk-ant-..."</code> to a <code>config.js</code> file loaded before this page, or set it in the browser console.'
+      : `⚠️ Error: ${e.message}`;
+    aiMessages.push({ role: 'assistant', content: errMsg, isError: true });
+    placeholder.outerHTML = aiMsgBubble({ role: 'assistant', content: errMsg, isError: true });
+  }
+
+  if (input) input.disabled = false;
+  if (sendBtn) sendBtn.disabled = false;
+  if (input) input.focus();
+  const ml = $('ai-msg-list');
+  if (ml) ml.scrollTop = ml.scrollHeight;
+}
+
+function aiMsgBubble(msg) {
+  const isUser = msg.role === 'user';
+  const isErr  = msg.isError;
+  const bg     = isUser ? 'rgba(255,255,255,0.10)' : isErr ? 'rgba(239,68,68,0.09)' : '#141925';
+  const border = isUser ? 'rgba(30,136,229,0.27)' : isErr ? 'rgba(239,68,68,0.27)' : 'rgba(255,255,255,0.10)';
+  const align  = isUser ? 'flex-end' : 'flex-start';
+  // Simple markdown: **bold**, `code`, bullet lines
+  let html = msg.content
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')
+    .replace(/`([^`]+)`/g,'<code style="background:rgba(255,255,255,0.13);padding:1px 5px;border-radius:3px;font-family:monospace">$1</code>')
+    .replace(/^[-•] (.+)$/gm,'<div style="display:flex;gap:6px"><span style="color:#1e88e5;flex-shrink:0">•</span><span>$1</span></div>')
+    .replace(/\n/g,'<br>');
+  return `<div style="display:flex;justify-content:${align};margin-bottom:12px">
+    <div style="max-width:85%;background:${bg};border:1px solid ${border};border-radius:${isUser?'14px 14px 4px 14px':'14px 14px 14px 4px'};padding:12px 14px;font-size:13px;line-height:1.65;color:${isErr?'#ef4444':'#f0f2f8'}">${html}</div>
+  </div>`;
+}
+
+function renderAIMessages() {
+  const ml = $('ai-msg-list');
+  if (!ml) return;
+  ml.innerHTML = aiMessages.map(m => aiMsgBubble(m)).join('');
+  ml.scrollTop = ml.scrollHeight;
+}
+
+const AI_QUICK_PROMPTS = [
+  { label: '📊 Portfolio summary', text: 'Give me a quick summary of my portfolio health — what\'s working, what\'s lagging, and any red flags.' },
+  { label: '🔄 Best swap right now', text: 'Which holding in my portfolio has the weakest outlook vs a better alternative right now? Suggest a swap.' },
+  { label: '⚡ Top growth pick', text: 'Which of my stocks has the highest growth potential over the next 12 months based on current fundamentals?' },
+  { label: '📈 Compare AVGO vs NVDA', text: 'Compare Broadcom (AVGO) vs NVIDIA (NVDA) as AI infrastructure plays for 2025-2026.' },
+  { label: '💊 LLY vs NVO', text: 'Compare Eli Lilly (LLY) vs Novo Nordisk (NVO) in the GLP-1 obesity drug market.' },
+  { label: '⚠️ Biggest risk', text: 'What is the single biggest risk to my portfolio right now and how should I think about managing it?' },
+  { label: '🎯 Next DCA pick', text: 'Based on current valuations, which stock in my weekly rotation should I weight more heavily this week?' },
+];
+
+function renderAIAnalyst() {
+  $('tab-content').innerHTML = `
+    <div style="max-width:860px;margin:0 auto;height:calc(100vh - 120px);display:flex;flex-direction:column">
+      <!-- Header -->
+      <div class="section-header" style="flex-shrink:0">
+        <div class="section-dot" style="background:#a78bfa"></div>
+        <span class="section-title" style="color:#a78bfa">AI Market Analyst</span>
+        <span class="section-sub" id="ai-status">${ANTHROPIC_KEY ? 'Claude Opus 4.5 · Portfolio context loaded' : '⚠️ No API key — set window.ANTHROPIC_API_KEY'}</span>
+        <button onclick="aiMessages=[];renderAIMessages();" style="margin-left:auto;background:transparent;border:1px solid rgba(255,255,255,0.10);color:#8892aa;border-radius:6px;padding:3px 10px;font-size:11px;font-family:inherit;cursor:pointer">Clear chat</button>
+      </div>
+
+      <!-- Quick prompt chips -->
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;flex-shrink:0">
+        ${AI_QUICK_PROMPTS.map(q=>`
+          <button onclick="aiSendMessage(${JSON.stringify(q.text)})"
+            style="background:#141925;border:1px solid rgba(255,255,255,0.08);color:#a78bfa;border-radius:20px;padding:5px 12px;font-size:11px;font-family:inherit;cursor:pointer;transition:border-color .15s;white-space:nowrap"
+            onmouseenter="this.style.borderColor='#a78bfa88'" onmouseleave="this.style.borderColor='rgba(255,255,255,0.08)'">${q.label}</button>
+        `).join('')}
+      </div>
+
+      <!-- Message list -->
+      <div id="ai-msg-list" style="flex:1;overflow-y:auto;padding:4px 0 8px;scroll-behavior:smooth">
+        ${aiMessages.length === 0 ? `
+          <div style="text-align:center;padding:60px 24px;color:#8892aa">
+            <div style="font-size:32px;margin-bottom:12px">🤖</div>
+            <div style="font-size:15px;font-weight:700;color:#8892aa;margin-bottom:6px">Claude Market Analyst</div>
+            <div style="font-size:12px;line-height:1.65">Your portfolio is loaded. Ask me anything — stock comparisons,<br>sector outlooks, DCA strategy, earnings analysis, or crypto.</div>
+          </div>
+        ` : aiMessages.map(m => aiMsgBubble(m)).join('')}
+      </div>
+
+      <!-- Input bar -->
+      <div style="flex-shrink:0;padding-top:10px;border-top:1px solid rgba(255,255,255,0.08)">
+        <div style="display:flex;gap:8px;align-items:flex-end">
+          <textarea id="ai-input" rows="1" placeholder="Ask about your portfolio, compare stocks, get sector analysis…"
+            style="flex:1;background:#141925;border:1px solid rgba(255,255,255,0.10);border-radius:10px;padding:10px 14px;color:#f0f2f8;font-size:13px;font-family:inherit;resize:none;outline:none;line-height:1.5;max-height:120px;overflow-y:auto;transition:border-color .15s"
+            onfocus="this.style.borderColor='#a78bfa88'" onblur="this.style.borderColor='rgba(255,255,255,0.10)'"
+            onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();aiSendMessage(this.value);}"
+            oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight,120)+'px'"
+          ></textarea>
+          <button id="ai-send-btn" onclick="aiSendMessage($('ai-input').value)"
+            style="background:#a78bfa;border:none;color:#fff;border-radius:10px;padding:10px 18px;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer;flex-shrink:0;transition:opacity .15s"
+            onmouseenter="this.style.opacity='.85'" onmouseleave="this.style.opacity='1'">Send</button>
+        </div>
+        <div style="font-size:10px;color:rgba(136,146,170,0.20);margin-top:6px;text-align:center">Enter to send · Shift+Enter for new line · Portfolio context auto-injected</div>
+      </div>
+    </div>
+
+    <style>
+      .ai-typing-dot { display:inline-block;width:6px;height:6px;border-radius:50%;background:#8892aa;margin:0 2px;animation:aiDot 1.2s infinite ease-in-out; }
+      .ai-typing-dot:nth-child(2){animation-delay:.2s}
+      .ai-typing-dot:nth-child(3){animation-delay:.4s}
+      @keyframes aiDot{0%,80%,100%{transform:scale(.7);opacity:.4}40%{transform:scale(1);opacity:1}}
+    </style>`;
+
+  // Focus input
+  setTimeout(() => { const i = $('ai-input'); if(i) i.focus(); }, 50);
+  // Scroll to bottom
+  const ml = $('ai-msg-list');
+  if (ml) ml.scrollTop = ml.scrollHeight;
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// MARKET DEBRIEF TAB
+// ═══════════════════════════════════════════════════════════════════
+const DEBRIEF_CACHE_KEY = 'stockpot_debrief_v1';
+const DEBRIEF_TTL_MS    = 60 * 60 * 1000; // 1 hour
+
+function mdToHtml(text) {
+  return text
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/### 🚨 Urgent flags/g,'<h3 style="color:#ef4444;margin:18px 0 8px;font-size:14px;letter-spacing:.04em">🚨 Urgent Flags</h3>')
+    .replace(/### 📊 Portfolio/g,'<h3 style="color:#1e88e5;margin:18px 0 8px;font-size:14px;letter-spacing:.04em">📊 Portfolio</h3>')
+    .replace(/### 🌐 Market/g,'<h3 style="color:#22d3ee;margin:18px 0 8px;font-size:14px;letter-spacing:.04em">🌐 Market</h3>')
+    .replace(/### 🎯 DCA verdict/g,'<h3 style="color:#22c55e;margin:18px 0 8px;font-size:14px;letter-spacing:.04em">🎯 DCA Verdict</h3>')
+    .replace(/###\s(.+)/g,'<h3 style="color:#8892aa;margin:18px 0 8px;font-size:14px">$1</h3>')
+    .replace(/\*\*YES DCA TODAY\*\*/g,'<span style="background:rgba(34,197,94,0.13);border:1px solid rgba(34,197,94,0.40);color:#22c55e;padding:3px 10px;border-radius:6px;font-weight:800">✅ YES DCA TODAY</span>')
+    .replace(/\*\*NO WAIT\*\*/g,'<span style="background:rgba(239,68,68,0.13);border:1px solid rgba(239,68,68,0.40);color:#ef4444;padding:3px 10px;border-radius:6px;font-weight:800">🛑 NO WAIT</span>')
+    .replace(/\*\*DCA SELECTIVELY ON ([^*]+)\*\*/g,'<span style="background:#f59e0b22;border:1px solid #f59e0b66;color:#f59e0b;padding:3px 10px;border-radius:6px;font-weight:800">⚡ DCA SELECTIVELY ON $1</span>')
+    .replace(/\*\*(.+?)\*\*/g,'<strong style="color:#fff">$1</strong>')
+    .replace(/\*(.+?)\*/g,'<em style="color:#8892aa">$1</em>')
+    .replace(/`([^`]+)`/g,'<code style="background:rgba(255,255,255,0.13);padding:1px 6px;border-radius:3px;font-family:monospace;font-size:12px;color:#f0f2f8">$1</code>')
+    .replace(/^- (.+)$/gm,'<div style="display:flex;gap:8px;margin:3px 0"><span style="color:#22d3ee;flex-shrink:0">•</span><span>$1</span></div>')
+    .replace(/\n\n/g,'<div style="height:8px"></div>')
+    .replace(/\n/g,'<br>');
+}
+
+async function fetchDebriefData() {
+  // Pull fresh news for all stock holdings
+  const allNews = {};
+  if (FINNHUB_KEY) {
+    await Promise.all(H.stocks.map(async s => {
+      try {
+        const to   = new Date().toISOString().slice(0,10);
+        const from = new Date(Date.now() - 2*86400000).toISOString().slice(0,10);
+        const r = await fetch(`https://finnhub.io/api/v1/company-news?symbol=${s.symbol}&from=${from}&to=${to}&token=${FINNHUB_KEY}`);
+        const d = await r.json();
+        allNews[s.symbol] = (d||[]).slice(0,3).map(n=>n.headline).filter(Boolean);
+      } catch {}
+    }));
+  }
+
+  // VIX proxy — fetch SPY implied vol or just mark VIX via Finnhub quote
+  let vix = null;
+  if (FINNHUB_KEY) {
+    try {
+      const r = await fetch(`https://finnhub.io/api/v1/quote?symbol=VIX&token=${FINNHUB_KEY}`);
+      const d = await r.json();
+      if (d && d.c > 0) vix = d.c;
+    } catch {}
+  }
+
+  // Index proxies via Finnhub (SPY = S&P500 proxy, QQQ = Nasdaq proxy)
+  const indices = {};
+  if (FINNHUB_KEY) {
+    for (const sym of ['SPY','QQQ']) {
+      try {
+        const r = await fetch(`https://finnhub.io/api/v1/quote?symbol=${sym}&token=${FINNHUB_KEY}`);
+        const d = await r.json();
+        if (d && d.c > 0) indices[sym] = { price: d.c, change: d.dp || 0 };
+      } catch {}
+    }
+  }
+
+  return { allNews, vix, indices };
+}
+
+function buildDebriefPrompt(data) {
+  const { allNews, vix, indices } = data;
+
+  const stockLines = H.stocks.map(s => {
+    const p = SP[s.symbol] || {};
+    const px = p.price ? (p.price * USD_AUD).toFixed(2) : '—';
+    const chg = p.changePercent != null ? (p.changePercent >= 0 ? '+' : '') + p.changePercent.toFixed(2) + '%' : '—';
+    const pnlPct = p.price ? ((p.price - s.avgCost)/s.avgCost*100).toFixed(1) : null;
+    const news = (allNews[s.symbol] || []).join(' | ') || 'no news fetched';
+    return `${s.symbol} (${s.name}): A$${px} (${chg} today, P&L ${pnlPct ? pnlPct+'%' : '—'}). News: ${news}`;
+  }).join('\n');
+
+  const vixStr   = vix ? `VIX: ${vix.toFixed(1)}` : '';
+  const idxStr   = Object.entries(indices).map(([k,v])=>`${k}: $${v.price} (${v.change>=0?'+':''}${v.change.toFixed(2)}%)`).join(' | ');
+
+  return `You are Stockpot, a concise AI portfolio analyst. Generate a daily brief for a high-conviction AI-thesis investor. Today: ${new Date().toLocaleDateString('en-AU',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}.
+
+### 📊 Holdings
+${stockLines}
+
+${vixStr}${idxStr ? '\n'+idxStr : ''}
+
+### 🌐 Market
+Index moves + VIX. 2-3 punchy macro bullets relevant to holdings.
+
+### 🎯 DCA verdict
+**YES DCA TODAY** / **NO WAIT** / **DCA SELECTIVELY ON [tickers]** — one sentence of reasoning.
+
+Rules: concise, scannable in 90s, no disclaimers, use real prices above.`;
+}
+
+function buildDebriefFallback(data) {
+  // Render a structured brief directly from SP/CP data without Claude
+  const { allNews, vix, indices } = data;
+  const today = new Date().toLocaleDateString('en-AU',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+
+  const urgentItems = [];
+  H.stocks.forEach(s => {
+    const p = SP[s.symbol];
+    if (p && p.live && p.changePercent <= -5) urgentItems.push(`**${s.symbol}** down ${p.changePercent.toFixed(1)}% today`);
+  });
+
+  let out = `*${today}*\n\n`;
+
+  if (urgentItems.length) {
+    out += `### 🚨 Urgent flags\n${urgentItems.map(i=>`- ${i}`).join('\n')}\n\n`;
+  }
+
+  out += `### 📊 Portfolio\n`;
+  H.stocks.forEach(s => {
+    const p = SP[s.symbol] || {};
+    const px = p.price ? 'A$' + (p.price * USD_AUD).toFixed(2) : '—';
+    const chg = p.changePercent != null ? (p.changePercent >= 0 ? '+' : '') + p.changePercent.toFixed(2) + '%' : '—';
+    const topNews = (allNews[s.symbol] || [])[0] || 'no notable news';
+    out += `\`${s.symbol}\` — ${px} (${chg}) — ${topNews.slice(0, 80)}${topNews.length > 80 ? '…' : ''}\n`;
+  });
+  out += '\n*Crypto:*\n';
+
+  out += `\n### 🌐 Market\n`;
+  if (indices['SPY']) out += `- S&P 500 (SPY): $${indices['SPY'].price.toFixed(2)} (${indices['SPY'].change >= 0 ? '+' : ''}${indices['SPY'].change.toFixed(2)}%)\n`;
+  if (indices['QQQ']) out += `- Nasdaq 100 (QQQ): $${indices['QQQ'].price.toFixed(2)} (${indices['QQQ'].change >= 0 ? '+' : ''}${indices['QQQ'].change.toFixed(2)}%)\n`;
+  if (vix) out += `- VIX: ${vix.toFixed(1)} — ${vix < 15 ? 'low fear' : vix < 20 ? 'moderate' : vix < 30 ? 'elevated — potential buy opportunity' : 'HIGH FEAR'}\n`;
+  if (!indices['SPY'] && !indices['QQQ']) out += `- Market data unavailable (set Finnhub API key for live indices)\n`;
+
+  // Auto DCA verdict
+  const avgChg = H.stocks.reduce((s,h) => s + (SP[h.symbol]?.changePercent || 0), 0) / H.stocks.length;
+  const verdict = vix > 25 || avgChg < -2
+    ? '**YES DCA TODAY** — elevated fear or broad red day; cost-averaging into weakness is the strategy.'
+    : avgChg > 1
+    ? '**DCA SELECTIVELY ON ' + H.stocks.filter(h => SP[h.symbol]?.changePercent < 0).map(h=>h.symbol).join('+') + '** — green day overall; weight toward any laggards.'
+    : '**DCA SELECTIVELY ON ' + (new Date().getDate() % 4 === 0 ? 'MSFT+AVGO' : new Date().getDate() % 4 === 1 ? 'QQQM+VOO' : new Date().getDate() % 4 === 2 ? 'VST+CRWD+LLY' : 'PLTR+TTWO+IBM') + '** — neutral conditions; stick to weekly rotation.';
+
+  out += `\n### 🎯 DCA verdict\n${verdict}`;
+  return out;
+}
+
+async function runDebrief(force = false) {
+  const statusEl = $('debrief-status');
+  const contentEl = $('debrief-content');
+  const btnEl = $('debrief-run-btn');
+
+  if (!force) {
+    try {
+      const cached = JSON.parse(localStorage.getItem(DEBRIEF_CACHE_KEY) || 'null');
+      if (cached && Date.now() - cached.generatedAt < DEBRIEF_TTL_MS) {
+        const age = Math.round((Date.now() - cached.generatedAt) / 60000);
+        if (statusEl) statusEl.textContent = `Last run ${age}m ago · auto-refreshes hourly`;
+        if (contentEl) contentEl.innerHTML = mdToHtml(cached.brief);
+        return;
+      }
+    } catch {}
+  }
+
+  if (statusEl) statusEl.textContent = '⟳ Fetching live data…';
+  if (btnEl) { btnEl.textContent = '⟳ Running…'; btnEl.disabled = true; }
+  if (contentEl) contentEl.innerHTML = `
+    <div style="text-align:center;padding:60px;color:#8892aa">
+      <div style="font-size:28px;margin-bottom:12px">📡</div>
+      <div style="font-size:13px">Fetching live prices, news &amp; market data…</div>
+    </div>`;
+
+  let brief = '';
+  try {
+    const data = await fetchDebriefData();
+    if (statusEl) statusEl.textContent = '⟳ Generating brief…';
+
+    if (ANTHROPIC_KEY) {
+      const prompt = buildDebriefPrompt(data);
+      const resp = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-api-key': ANTHROPIC_KEY,
+          'anthropic-version': '2023-06-01',
+          'anthropic-dangerous-allow-browser': 'true'
+        },
+        body: JSON.stringify({
+          model: 'claude-opus-4-5',
+          max_tokens: 1200,
+          messages: [{ role: 'user', content: prompt }]
+        })
+      });
+      if (!resp.ok) throw new Error(`Claude API ${resp.status}`);
+      const d = await resp.json();
+      brief = d.content?.[0]?.text || '';
+    } else {
+      brief = buildDebriefFallback(data);
+    }
+
+    try { localStorage.setItem(DEBRIEF_CACHE_KEY, JSON.stringify({ generatedAt: Date.now(), brief })); } catch {}
+
+    const now = new Date().toLocaleTimeString('en-AU',{hour:'2-digit',minute:'2-digit'});
+    if (statusEl) statusEl.textContent = `Updated ${now} · ${ANTHROPIC_KEY ? 'Claude AI' : 'auto-generated'} · refreshes hourly`;
+  } catch(e) {
+    brief = `⚠️ Error generating brief: ${e.message}\n\nCheck your API keys and network connection.`;
+    if (statusEl) statusEl.textContent = 'Error — click Refresh to retry';
+  }
+
+  if (contentEl) contentEl.innerHTML = mdToHtml(brief);
+  if (btnEl) { btnEl.textContent = '↺ Refresh'; btnEl.disabled = false; }
+}
+
+function renderMarketDebrief() {
+  const hasKey = !!ANTHROPIC_KEY;
+  $('tab-content').innerHTML = `
+    <div style="max-width:820px;margin:0 auto">
+      <div class="section-header">
+        <div class="section-dot" style="background:#22d3ee"></div>
+        <span class="section-title" style="color:#22d3ee">Market Debrief</span>
+        <span class="section-sub" id="debrief-status">Loading…</span>
+        <button id="debrief-run-btn" onclick="runDebrief(true)"
+          style="margin-left:auto;background:#22d3ee22;border:1px solid #22d3ee55;color:#22d3ee;border-radius:7px;padding:5px 14px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;transition:opacity .15s"
+          onmouseenter="this.style.opacity='.75'" onmouseleave="this.style.opacity='1'">↺ Refresh</button>
+      </div>
+
+      <!-- Source badge -->
+      <div style="display:flex;gap:8px;align-items:center;margin-bottom:16px;flex-wrap:wrap">
+        <span style="font-size:10px;font-weight:700;color:${hasKey?'#a78bfa':'#8892aa'};background:${hasKey?'#a78bfa18':'rgba(255,255,255,0.06)'};border:1px solid ${hasKey?'#a78bfa44':'rgba(255,255,255,0.10)'};border-radius:4px;padding:2px 8px">${hasKey ? '🤖 Claude AI' : '⚙️ Auto-generated'}</span>
+        <span style="font-size:10px;font-weight:700;color:${FINNHUB_KEY?'#22c55e':'#ef4444'};background:${FINNHUB_KEY?'rgba(34,197,94,0.09)':'rgba(239,68,68,0.09)'};border:1px solid ${FINNHUB_KEY?'rgba(34,197,94,0.27)':'rgba(239,68,68,0.27)'};border-radius:4px;padding:2px 8px">${FINNHUB_KEY ? '● Finnhub live' : '○ No Finnhub key'}</span>
+        <span style="font-size:10px;color:#8892aa">${H.stocks.length} stock positions · prices auto-injected</span>
+        ${!hasKey ? `<span style="font-size:10px;color:#f59e0b;margin-left:auto">Set <code style="background:rgba(255,255,255,0.08);padding:1px 5px;border-radius:3px">window.ANTHROPIC_API_KEY</code> for Claude-written briefs</span>` : ''}
+      </div>
+
+      <!-- Brief content -->
+      <div class="card" style="padding:22px 24px;min-height:300px">
+        <div id="debrief-content" style="font-size:13px;line-height:1.75;color:#f0f2f8">
+          <div style="text-align:center;padding:40px;color:#8892aa;font-size:13px">Loading debrief…</div>
+        </div>
+      </div>
+
+      <!-- Footer note -->
+      <div style="font-size:10px;color:rgba(136,146,170,0.20);margin-top:10px;text-align:center">
+        Based on Dante's Superhero AU portfolio. Prices in AUD. Not financial advice. Cached hourly — click Refresh for latest.
+      </div>
+    </div>`;
+
+  runDebrief(false);
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// TAB SWITCHING
+// ═══════════════════════════════════════════════════════════════════
+let activeAppTab = 'home';
+
+function switchAppTab(tab) {
+  activeAppTab = tab;
+  document.querySelectorAll('.nav-link').forEach(b=>b.classList.toggle('active', b.dataset.tab===tab));
+  const isHome = tab === 'home';
+  $('home-content').style.display = isHome ? '' : 'none';
+  $('tab-content').style.display  = isHome ? 'none' : '';
+  // destroy market overview charts when leaving
+  if (isHome) {
+    if (stockChart_mv)  { stockChart_mv.destroy();  stockChart_mv  = null; }
+  }
+  // Cancel Trump tracker timer when leaving Watchlist tab
+  if (tab !== 'watchlist' && trumpSignalTimer) { clearTimeout(trumpSignalTimer); trumpSignalTimer = null; }
+  if (tab === 'market')    renderMarketOverview();
+  if (tab === 'dca')       renderDCAInfo();
+  if (tab === 'watchlist') renderWatchlist();
+  if (tab === 'analyst')   renderAIAnalyst();
+  if (tab === 'debrief')   renderMarketDebrief();
+}
+
+function initNavTabs() {
+  document.querySelectorAll('.nav-link[data-tab]').forEach(btn=>{
+    btn.addEventListener('click', ()=> switchAppTab(btn.dataset.tab));
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>

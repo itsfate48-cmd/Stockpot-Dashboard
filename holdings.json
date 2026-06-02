@@ -1,0 +1,24 @@
+{
+  "stocks": [
+    { "symbol": "AVGO", "name": "Broadcom",               "color": "#cc0000", "qty": 1.46242,    "avgCost": 417.8622  },
+    { "symbol": "CRWD", "name": "CrowdStrike",            "color": "#fc4c02", "qty": 0.66641,    "avgCost": 511.697   },
+    { "symbol": "IBM",  "name": "IBM",                    "color": "#1F70C1", "qty": 0.46241,    "avgCost": 264.2028  },
+    { "symbol": "LLY",  "name": "Eli Lilly",              "color": "#c8102e", "qty": 0.3516,     "avgCost": 1057.9636 },
+    { "symbol": "LITE", "name": "Lumentum Holdings",      "color": "#00a0e2", "qty": 0.36781,    "avgCost": 933.9061  },
+    { "symbol": "MU",   "name": "Micron Technology",      "color": "#e6222c", "qty": 0.39072,    "avgCost": 613.5852  },
+    { "symbol": "MSFT", "name": "Microsoft",              "color": "#00a4ef", "qty": 1.62801,    "avgCost": 411.5331  },
+    { "symbol": "PLTR", "name": "Palantir",               "color": "#7c3aed", "qty": 1.67721,    "avgCost": 137.1325  },
+    { "symbol": "QQQM", "name": "Invesco NASDAQ 100 ETF", "color": "#0070ba", "qty": 5.18287,    "avgCost": 285.6082  },
+    { "symbol": "TTWO", "name": "Take-Two Interactive",   "color": "#e31f26", "qty": 2.40326,    "avgCost": 216.1106  },
+    { "symbol": "TSLA", "name": "Tesla",                  "color": "#cc0000", "qty": 0.69613,    "avgCost": 404.2348  },
+    { "symbol": "VOO",  "name": "Vanguard S&P 500 ETF",   "color": "#811821", "qty": 2.17489,    "avgCost": 690.6096  },
+    { "symbol": "VST",  "name": "Vistra Corp",            "color": "#005fa3", "qty": 3.4115,     "avgCost": 162.0812  }
+  ],
+  "crypto": [],
+  "dca": {
+    "monthlyStock": 2000,
+    "startDate": "2024-01-01",
+    "targetAllocation": { "stocks": 100, "crypto": 0 },
+    "schedule": []
+  }
+}

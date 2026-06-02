@@ -1,0 +1,5 @@
+config.js
+.env
+.DS_Store
+trump-watcher.log
+*.log
